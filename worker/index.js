@@ -35,7 +35,7 @@ function classifyWebsite(url,title="",description="") {
     ["Health & Medicine","Medical knowledge",/health|medical|medicine|hospital|clinic|patient|wellbeing/],
     ["Geography & Environment","Climate & conservation",/environment|climate|nature|conservation|wildlife|geography|weather/],
     ["History & Culture","Museums & heritage",/history|museum|heritage|culture|archive|art history/],
-    ["Arts & Entertainment","Film & creative arts",/\\bfilm\\b|\\bmovie\\b|television|\\bmusic\\b|\\bart\\b|creative|entertainment/],
+    ["Arts & Entertainment","Film & creative arts",/\bfilm\b|\bmovie\b|television|\bmusic\b|\bart\b|creative|entertainment/],
     ["Gaming","Game platforms",/gaming|video game|game platform|minecraft|roblox|steam/],
     ["Sport & Recreation","Sport organisations",/sport|football|rugby|olympic|fitness|recreation/],
     ["Food & Agriculture","Food & farming knowledge",/food|agriculture|farming|farm|cooking|recipe/],
