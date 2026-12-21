@@ -13,7 +13,7 @@ function cors(request, response) {
   return new Response(response.body, { status: response.status, headers });
 }
 async function route(request, env) {
-  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: { "access-control-allow-methods": "GET, OPTIONS", "access-control-allow-headers": "content-type" } });
+  if (request.method === "OPTIONS") return cors(request, new Response(null, { status: 204 }));
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   if (!env.DB) return json({ error: "database_not_configured" }, 503);
   const url = new URL(request.url);
