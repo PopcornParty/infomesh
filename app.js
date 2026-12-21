@@ -482,7 +482,7 @@ async function start(){
  try{
   init();
   await setActive(tree);
-  if(!apiBase)el("#status").textContent="INTERNET REGIONS · ZOOM INTO A CATEGORY";
+  if(!apiBase)el("#status").textContent="INTERNET GALAXY · ZOOM INTO A REGION";
  }catch(error){
   console.error("INFOMESH startup failed",error);
   const status=el("#status");if(status)status.textContent="3D MAP COULD NOT START · "+(error?.message||"RELOAD TO RETRY");
