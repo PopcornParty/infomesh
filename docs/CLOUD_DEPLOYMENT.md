@@ -23,7 +23,7 @@ The migrations create source records, graph nodes, page captures, page sections,
 
 Deploy `worker/index.js` as a Cloudflare Worker named `infomesh-api` and bind the D1 database using the binding name **DB**. The binding and migration directory are already described in `wrangler.toml`.
 
-The API keeps public reads bounded. Website pages and page sections are discovered only when that exact website or page is entered in the 3D map. It reads a site's robots.txt first, respects Allow/Disallow rules, uses same-origin sitemaps, limits each website to 24 discovered pages per pass, caps page HTML at 256 KB, and stores only short text snippets (up to 18 words per extracted passage). Sites without accessible sitemaps remain unexpanded rather than being guessed.
+The API keeps public reads bounded. Website pages and page sections are discovered only when that exact website or page is entered in the 3D map. It reads a site's robots.txt first and respects Allow/Disallow rules. Page discovery now has three independent sources, in order: same-origin sitemaps, links found on the site's public homepage, and the latest Common Crawl CDXJ URL index. Results are deduplicated, restricted to the website's own HTTPS origin, filtered to HTML routes, and capped at 24 pages per expansion. Individual page HTML is capped at 256 KB, and only short text snippets (up to 18 words per extracted passage) are stored. This means sites without sitemaps can still reveal pages through their navigation or Common Crawl's previous captures. Common Crawl may be incomplete or out of date; it is an additional source, not a guarantee.
 
 The protected `POST /api/discover` endpoint accepts one public HTTPS website's metadata and automatically creates or reuses its category, subcategory, website node and discovery-queue entry. It requires the Cloudflare Worker secret `INGEST_TOKEN`; do not put this secret in `config.js` or browser code. Set it as a Worker secret before using an external discovery adapter. Unknown topics are filed under an automatically created `Emerging Knowledge` category and a generated topic subcategory until classification improves.
 
@@ -60,3 +60,12 @@ For large-scale public-web discovery, use an external crawl index such as Common
 D1 is the small metadata/control plane for this prototype, not a store for billions of page bodies. The free D1 plan has a 500 MB per-database limit, so the complete crawl corpus must remain in a suitable external index/object store and only the active metadata and requested branch should be served to the map. See https://developers.cloudflare.com/d1/platform/limits/ and https://developers.cloudflare.com/d1/best-practices/use-indexes/.
 
 A full import of billions of records is deliberately not started by this repository: it would exceed the current free-tier storage/compute budget and would not be a responsible browser-startup task. The ingestion endpoint and lazy page discovery are the scalable entry points; a distributed Common Crawl adapter and object-storage backend are a separate infrastructure deployment, not something a static GitHub Pages build can perform by itself.
+
+
+### Page discovery sources
+
+- **Sitemap protocol:** best source when the publisher provides a complete sitemap or sitemap index.
+- **Homepage link discovery:** fallback for sites without sitemaps; follows only public same-origin links exposed by the homepage.
+- **Common Crawl CDXJ:** fallback for pages that were captured by Common Crawl but are not currently linked from the homepage. The adapter asks for a small, deduplicated set from the latest published crawl index; it does not bulk-download the crawl or repeatedly scan the index. Common Crawl asks clients not to overload its index service, so keep this to one bounded lookup when a website is first expanded.
+
+The Common Crawl adapter discovers archived URL addresses. INFOMESH then attempts to fetch the current public page before extracting its sections; a historical URL that no longer works can appear as a page but may not have a live breakdown. The index also exposes WARC record locations for archived captures, which could support a later archived-content adapter, but parsing WARC records and storing historical text should be a separate tested feature.
