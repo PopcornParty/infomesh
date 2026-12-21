@@ -232,11 +232,8 @@ function panelTexture(node){
  const title=String(node.name||"").slice(0,70);
  ctx.fillText(title.length>28?title.slice(0,27)+"…":title,145,132);
  let subtitle="";
- if(kind==="CATEGORY")subtitle=(node.children?.length||0)+" TOPIC AREAS";
- else if(kind==="SUBCATEGORY")subtitle=(node.children?.length||0)+" WEBSITES";
- else if(kind==="PAGE")subtitle=node.url||"PAGE";
- else if(kind==="SECTION")subtitle=node.desc||"PAGE SECTION";
- else if(kind==="PARAGRAPH")subtitle=node.desc||"SOURCE INFORMATION";
+ if(kind==="PAGE")subtitle=node.url||"";
+ else if(kind==="PARAGRAPH")subtitle=node.desc||"";
  if(subtitle){
   ctx.fillStyle="#a8bbd2";ctx.font=kind==="PARAGRAPH"?"12px system-ui":"13px system-ui";
   if(kind==="PARAGRAPH"||kind==="SECTION")wrapCanvasText(ctx,subtitle,145,164,330,19);
