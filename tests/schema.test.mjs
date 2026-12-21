@@ -22,3 +22,8 @@ test("crawl queue has bounded lifecycle states and retry metadata", () => {
 test("graph lookups have supporting indexes", () => {
   for (const index of ["idx_nodes_label", "idx_relationships_from", "idx_relationships_to", "idx_queue_ready"]) assert.match(sql, new RegExp("CREATE INDEX IF NOT EXISTS " + index));
 });
+
+test("hierarchical graph queries have composite parent and child indexes", () => {
+  assert.match(sql, /idx_relationships_parent_type ON relationships\\(from_node, relationship_type, to_node\\)/);
+  assert.match(sql, /idx_relationships_child_type ON relationships\\(to_node, relationship_type, from_node\\)/);
+});
