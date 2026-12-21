@@ -216,7 +216,7 @@ function panelTexture(node){
  ctx.fillStyle=accent;ctx.globalAlpha=.08;ctx.fillRect(12,12,488,276);ctx.globalAlpha=1;
  ctx.fillStyle=accent;ctx.beginPath();ctx.arc(76,150,48,0,Math.PI*2);ctx.fill();
  if(kind==="WEBSITE"){
-  const initials=(node.name||"W").split(/\\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
+  const initials=(node.name||"W").split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();
   ctx.fillStyle="#061020";ctx.font="bold 43px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(initials,76,150);
  }else drawIcon(ctx,node,76,150,70,accent);
  ctx.textAlign="left";ctx.textBaseline="alphabetic";
