@@ -25,8 +25,8 @@ function classifyWebsite(url,title="",description="") {
   const host=url.hostname.toLowerCase(),text=(host+" "+title+" "+description).toLowerCase();
   const families=[
     ["Technology & Computing","Developer platforms",/developer|programming|software|cloud|hosting|code|computer|technology|artificial intelligence|\bai\b|machine learning/],
-    ["Science & Nature","Research & science",/science|research|physics|biology|chemistry|laboratory|scientific/],
     ["Science & Nature","Space & astronomy",/space|astronomy|nasa|planet|satellite|rocket/],
+    ["Science & Nature","Research & science",/science|research|physics|biology|chemistry|laboratory|scientific/],
     ["Education & Learning","Courses & learning",/education|learning|course|school|university|college|teaching|student/],
     ["Reference & Knowledge","Reference libraries",/encyclopedia|dictionary|wiki|reference|archive|library|knowledge/],
     ["News & Media","International news",/news|journalism|newspaper|press|media|broadcast|reporting/],
