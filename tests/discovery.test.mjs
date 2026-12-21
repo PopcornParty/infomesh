@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker, { classifyWebsite, parseRobots, robotsAllows, safePublicUrl } from "../worker/index.js";
+import worker, { classifyWebsite, parseRobots, robotsAllows, safePublicUrl, extractPageLinks, parseCommonCrawlRows } from "../worker/index.js";
 
 function mockDb() {
   const batches=[];
@@ -51,4 +51,22 @@ test("discovery endpoint protects writes and automatically creates graph taxonom
   assert.equal(body.ok,true);
   assert.equal(body.category,"Emerging Knowledge");
   assert.ok(DB.batches[0].length>=7);
+});
+
+
+test("homepage link discovery keeps only allowed same-site HTML routes", () => {
+  const html = '<a href="/about">About</a><a href="https://example.org/contact">Contact</a><a href="https://other.example/page">External</a><a href="/private">Private</a><a href="/logo.png">Image</a><a href="mailto:hello@example.org">Email</a>';
+  const urls = extractPageLinks(html, "https://example.org/", [{allow:false,path:"/private"}], 24);
+  assert.deepEqual(urls, ["https://example.org/about", "https://example.org/contact"]);
+});
+
+test("Common Crawl results are filtered to unique public HTML pages on the same site", () => {
+  const rows = [
+    {url:"https://example.org/about",status:"200","mime-detected":"text/html"},
+    {url:"https://example.org/about",status:"200","mime-detected":"text/html"},
+    {url:"https://example.org/file.pdf",status:"200","mime-detected":"application/pdf"},
+    {url:"https://other.example/page",status:"200","mime-detected":"text/html"},
+    {url:"http://example.org/insecure",status:"200","mime-detected":"text/html"}
+  ].map(x=>JSON.stringify(x)).join("\\n");
+  assert.deepEqual(parseCommonCrawlRows(rows,"https://example.org"),["https://example.org/about"]);
 });
