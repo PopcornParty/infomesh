@@ -1,6 +1,6 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js";
-import { galaxyPosition, childOffset, isZoomReady, ENTER_DISTANCE } from "./navigation.js";
+import { galaxyPosition, childOffset, isZoomReady, ENTER_DISTANCE, navigationDirection } from "./navigation.js";
 
 // INFOMESH's first hierarchical exploration dataset is illustrative, not crawled.
 const tree = {
@@ -441,7 +441,7 @@ async function setActive(node){
   // Children are then arranged ahead of that focus, not on an unreachable sphere.
   if(node!==tree){
    if(node.parent?._navForward)node._navForward=node.parent._navForward.clone();
-   else node._navForward=camera.position.clone().sub(controls.target).normalize();
+   else node._navForward.set(...navigationDirection(camera.position,controls.target));
    if(node._navForward.lengthSq()<1e-8)node._navForward.set(0,0,1);
    node._navForward.normalize();
   }
