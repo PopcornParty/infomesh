@@ -441,7 +441,7 @@ async function setActive(node){
   // Children are then arranged ahead of that focus, not on an unreachable sphere.
   if(node!==tree){
    if(node.parent?._navForward)node._navForward=node.parent._navForward.clone();
-   else node._navForward.set(...navigationDirection(camera.position,controls.target));
+   else node._navForward=new THREE.Vector3(...navigationDirection(camera.position,controls.target));
    if(node._navForward.lengthSq()<1e-8)node._navForward.set(0,0,1);
    node._navForward.normalize();
   }
