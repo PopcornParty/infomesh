@@ -100,10 +100,12 @@ makeBranch("law","Law & Rights",[
 );
 
 
+const apiBase=String(window.INFOMESH_API_BASE||"").replace(/\\/+$/,"");
+if(apiBase)tree.children=[];
 /* Generated catalogue: each website follows one reusable template. */
 const catalogueRows = "Technology & Computing|Developer platforms|github|GitHub|https://github.com/\nTechnology & Computing|Developer platforms|gitlab|GitLab|https://about.gitlab.com/\nTechnology & Computing|Developer platforms|stackoverflow|Stack Overflow|https://stackoverflow.com/\nTechnology & Computing|Developer platforms|codepen|CodePen|https://codepen.io/\nTechnology & Computing|Developer platforms|replit|Replit|https://replit.com/\nTechnology & Computing|Developer platforms|vercel|Vercel|https://vercel.com/\nTechnology & Computing|Developer platforms|cloudflare|Cloudflare|https://www.cloudflare.com/\nTechnology & Computing|Software & devices|microsoft|Microsoft|https://www.microsoft.com/\nTechnology & Computing|Software & devices|apple|Apple|https://www.apple.com/\nTechnology & Computing|Software & devices|google|Google|https://www.google.com/\nTechnology & Computing|Software & devices|mozilla|Mozilla|https://www.mozilla.org/\nTechnology & Computing|Software & devices|linux|Linux|https://www.linux.org/\nTechnology & Computing|Software & devices|android|Android|https://www.android.com/\nTechnology & Computing|Software & devices|python|Python|https://www.python.org/\nTechnology & Computing|AI & research|huggingface|Hugging Face|https://huggingface.co/\nTechnology & Computing|AI & research|kaggle|Kaggle|https://www.kaggle.com/\nTechnology & Computing|AI & research|pytorch|PyTorch|https://pytorch.org/\nTechnology & Computing|AI & research|tensorflow|TensorFlow|https://www.tensorflow.org/\nTechnology & Computing|AI & research|openai|OpenAI|https://openai.com/\nTechnology & Computing|AI & research|arxiv|arXiv|https://arxiv.org/\nScience & Nature|Space & astronomy|esa|European Space Agency|https://www.esa.int/\nScience & Nature|Space & astronomy|spacex|SpaceX|https://www.spacex.com/\nScience & Nature|Space & astronomy|noaa|NOAA|https://www.noaa.gov/\nScience & Nature|Space & astronomy|eso|European Southern Observatory|https://www.eso.org/\nScience & Nature|Research & science|nature|Nature|https://www.nature.com/\nScience & Nature|Research & science|newscientist|New Scientist|https://www.newscientist.com/\nScience & Nature|Research & science|scientificamerican|Scientific American|https://www.scientificamerican.com/\nEducation & Learning|Universities|mit|MIT|https://www.mit.edu/\nEducation & Learning|Universities|harvard|Harvard University|https://www.harvard.edu/\nEducation & Learning|Universities|oxford|University of Oxford|https://www.ox.ac.uk/\nEducation & Learning|Universities|cambridge|University of Cambridge|https://www.cam.ac.uk/\nEducation & Learning|Universities|ucl|UCL|https://www.ucl.ac.uk/\nEducation & Learning|Universities|stanford|Stanford University|https://www.stanford.edu/\nEducation & Learning|Courses & learning|coursera|Coursera|https://www.coursera.org/\nEducation & Learning|Courses & learning|edx|edX|https://www.edx.org/\nEducation & Learning|Courses & learning|futurelearn|FutureLearn|https://www.futurelearn.com/\nEducation & Learning|Courses & learning|openlearn|OpenLearn|https://www.open.edu/openlearn/\nReference & Knowledge|Reference libraries|britannica|Encyclopaedia Britannica|https://www.britannica.com/\nReference & Knowledge|Reference libraries|wikimedia|Wikimedia Commons|https://commons.wikimedia.org/\nReference & Knowledge|Reference libraries|wikidata|Wikidata|https://www.wikidata.org/\nReference & Knowledge|Reference libraries|archive|Internet Archive|https://archive.org/\nReference & Knowledge|Reference libraries|merriam|Merriam-Webster|https://www.merriam-webster.com/\nNews & Media|International news|guardian|The Guardian|https://www.theguardian.com/\nNews & Media|International news|apnews|Associated Press|https://apnews.com/\nNews & Media|International news|aljazeera|Al Jazeera|https://www.aljazeera.com/\nNews & Media|International news|dw|DW|https://www.dw.com/\nNews & Media|International news|france24|France 24|https://www.france24.com/\nNews & Media|International news|npr|NPR|https://www.npr.org/\nNews & Media|Technology news|techcrunch|TechCrunch|https://techcrunch.com/\nNews & Media|Technology news|theverge|The Verge|https://www.theverge.com/\nNews & Media|Technology news|wired|WIRED|https://www.wired.com/\nNews & Media|Technology news|arstechnica|Ars Technica|https://arstechnica.com/\nBusiness & Economy|Finance & markets|ft|Financial Times|https://www.ft.com/\nBusiness & Economy|Finance & markets|bloomberg|Bloomberg|https://www.bloomberg.com/\nBusiness & Economy|Finance & markets|cnbc|CNBC|https://www.cnbc.com/\nBusiness & Economy|Finance & markets|imf|International Monetary Fund|https://www.imf.org/\nBusiness & Economy|Finance & markets|oecd|OECD|https://www.oecd.org/\nGovernment & Society|Public institutions|parliament|UK Parliament|https://www.parliament.uk/\nGovernment & Society|Public institutions|europa|European Union|https://european-union.europa.eu/\nGovernment & Society|Public institutions|usa-gov|USA.gov|https://www.usa.gov/\nGovernment & Society|Public institutions|congress|U.S. Congress|https://www.congress.gov/\nGovernment & Society|International organisations|unicef|UNICEF|https://www.unicef.org/\nGovernment & Society|International organisations|unesco|UNESCO|https://www.unesco.org/\nGovernment & Society|International organisations|wto|World Trade Organization|https://www.wto.org/\nHealth & Medicine|Medical knowledge|medline|MedlinePlus|https://medlineplus.gov/\nHealth & Medicine|Medical knowledge|mayoclinic|Mayo Clinic|https://www.mayoclinic.org/\nHealth & Medicine|Medical knowledge|pubmed|PubMed|https://pubmed.ncbi.nlm.nih.gov/\nHealth & Medicine|Medical knowledge|cochrane|Cochrane|https://www.cochrane.org/\nGeography & Environment|Maps & geographic data|openstreetmap|OpenStreetMap|https://www.openstreetmap.org/\nGeography & Environment|Maps & geographic data|nationalgeographic|National Geographic|https://www.nationalgeographic.com/\nGeography & Environment|Maps & geographic data|usgs|USGS|https://www.usgs.gov/\nGeography & Environment|Climate & conservation|ipcc|IPCC|https://www.ipcc.ch/\nGeography & Environment|Climate & conservation|wwf|WWF|https://www.worldwildlife.org/\nGeography & Environment|Climate & conservation|iucn|IUCN|https://www.iucn.org/\nHistory & Culture|Museums & heritage|vam|Victoria and Albert Museum|https://www.vam.ac.uk/\nHistory & Culture|Museums & heritage|metmuseum|The Metropolitan Museum of Art|https://www.metmuseum.org/\nHistory & Culture|Museums & heritage|louvre|Louvre Museum|https://www.louvre.fr/en\nHistory & Culture|Museums & heritage|smithsonian|Smithsonian Institution|https://www.si.edu/\nHistory & Culture|Archives & heritage|nationalarchives|The National Archives (UK)|https://www.nationalarchives.gov.uk/\nHistory & Culture|Archives & heritage|loc|Library of Congress|https://www.loc.gov/\nArts & Entertainment|Film & television|imdb|IMDb|https://www.imdb.com/\nArts & Entertainment|Film & television|rottentomatoes|Rotten Tomatoes|https://www.rottentomatoes.com/\nArts & Entertainment|Film & television|letterboxd|Letterboxd|https://letterboxd.com/\nArts & Entertainment|Music & creative arts|bandcamp|Bandcamp|https://bandcamp.com/\nArts & Entertainment|Music & creative arts|soundcloud|SoundCloud|https://soundcloud.com/\nArts & Entertainment|Music & creative arts|spotify|Spotify|https://www.spotify.com/\nArts & Entertainment|Music & creative arts|behance|Behance|https://www.behance.net/\nGaming|Game platforms|steam|Steam|https://store.steampowered.com/\nGaming|Game platforms|epicgames|Epic Games|https://www.epicgames.com/\nGaming|Game platforms|roblox|Roblox|https://www.roblox.com/\nGaming|Game platforms|minecraft|Minecraft|https://www.minecraft.net/\nGaming|Game platforms|itch|itch.io|https://itch.io/\nGaming|Game communities|minecraftwiki|Minecraft Wiki|https://minecraft.wiki/\nGaming|Game communities|ign|IGN|https://www.ign.com/\nGaming|Game communities|gamespot|GameSpot|https://www.gamespot.com/\nSport & Recreation|Sport organisations|fifa|FIFA|https://www.fifa.com/\nSport & Recreation|Sport organisations|uefa|UEFA|https://www.uefa.com/\nSport & Recreation|Sport organisations|premierleague|Premier League|https://www.premierleague.com/\nSport & Recreation|Sport organisations|formula1|Formula 1|https://www.formula1.com/\nFood & Agriculture|Food & farming knowledge|fsa|Food Standards Agency|https://www.food.gov.uk/\nFood & Agriculture|Food & farming knowledge|usda|USDA|https://www.usda.gov/\nFood & Agriculture|Food & farming knowledge|rhs|Royal Horticultural Society|https://www.rhs.org.uk/\nLaw & Rights|Legal reference|bailii|BAILII|https://www.bailii.org/\nLaw & Rights|Legal reference|eurlex|EUR-Lex|https://eur-lex.europa.eu/\nLaw & Rights|Legal reference|supremecourt|UK Supreme Court|https://www.supremecourt.uk/\nTravel & Transport|Travel information|nationalrail|National Rail|https://www.nationalrail.co.uk/\nTravel & Transport|Travel information|tfl|Transport for London|https://tfl.gov.uk/\nTravel & Transport|Travel information|networkrail|Network Rail|https://www.networkrail.co.uk/\nTravel & Transport|Travel information|tripadvisor|Tripadvisor|https://www.tripadvisor.com/\nCommunication & Communities|Social platforms|reddit|Reddit|https://www.reddit.com/\nCommunication & Communities|Social platforms|discord|Discord|https://discord.com/\nCommunication & Communities|Social platforms|mastodon|Mastodon|https://joinmastodon.org/\nCommunication & Communities|Social platforms|bluesky|Bluesky|https://bsky.app/\nCommunication & Communities|Social platforms|linkedin|LinkedIn|https://www.linkedin.com/\nCommunication & Communities|Social platforms|facebook|Facebook|https://www.facebook.com/\nCommunication & Communities|Social platforms|instagram|Instagram|https://www.instagram.com/\nCommunication & Communities|Social platforms|tiktok|TikTok|https://www.tiktok.com/\nCommunication & Communities|Social platforms|youtube|YouTube|https://www.youtube.com/";
 
-const generatedCategories = new Map();
+if(!apiBase){\nconst generatedCategories = new Map();
 for (const row of catalogueRows.split("\n")) {
  const [category,subcategory,id,name,url] = row.split("|");
  if (!generatedCategories.has(category)) generatedCategories.set(category,new Map());
@@ -119,7 +121,7 @@ for (const [category,subs] of generatedCategories) {
  else tree.children.push({id,name:category,kind:"CATEGORY",children:additions});
 }
 
-const colors={ROOT:0xffffff,CATEGORY:0x5bd8ed,SUBCATEGORY:0x6595ff,WEBSITE:0xa58cff,PAGE:0x6ee7ad,SECTION:0xf3c76a,PARAGRAPH:0xf29b70};
+}\n\nconst colors={ROOT:0xffffff,CATEGORY:0x5bd8ed,SUBCATEGORY:0x6595ff,WEBSITE:0xa58cff,PAGE:0x6ee7ad,SECTION:0xf3c76a,PARAGRAPH:0xf29b70};
 const el=s=>document.querySelector(s);
 let scene,camera,renderer,controls,ray,mouse,rootGroup,selected="internet";
 const records=new Map(), visible=new Set(), expanded=new Set(), objects=new Map();
@@ -273,22 +275,45 @@ function disposeObject(id){
  objects.delete(id);visible.delete(id);
  const plaque=urlPlaques.get(id);if(plaque){rootGroup.remove(plaque);plaque.geometry.dispose();plaque.material.map?.dispose();plaque.material.dispose();urlPlaques.delete(id)}
 }
-function setActive(node){
- const path=[];for(let p=node;p;p=p.parent)path.unshift(p);
- for(let i=0;i<path.length;i++)registerNode(path[i],i?path[i-1]:null);
- const keep=new Set(path.slice(-2).filter(n=>n.kind!=="ROOT").map(n=>n.id));
- const children=node.children||[];
- children.forEach(child=>{registerNode(child,node);keep.add(child.id)});
- for(const id of [...objects.keys()])if(!keep.has(id))disposeObject(id);
- for(const id of [...records.keys()])if(!path.some(n=>n.id===id)&&!children.some(n=>n.id===id))records.delete(id);
- path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(addNode);
- children.forEach(addNode);
- activeNode=node;expanded.clear();expanded.add(node.id);
- if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
-  const plaque=makeUrlPlaque(node);rootGroup.add(plaque);urlPlaques.set(node.id,plaque);
- }
- const count=children.length;
- el("#count").textContent=objects.size+" ACTIVE PANELS · "+count+" IN THIS LAYER";
+let loadingBranch=false;
+async function fetchLayer(node){
+ const endpoint=node.kind==="ROOT"?"/api/roots":"/api/children?parent_id="+encodeURIComponent(node.id)+"&limit=32";
+ const response=await fetch(apiBase+endpoint,{headers:{accept:"application/json"}});
+ if(!response.ok)throw new Error("Layer request failed ("+response.status+")");
+ const data=await response.json();node.has_more=Boolean(data.has_more);
+ return (data.children||[]).map(row=>({
+  id:row.id,name:row.label,kind:String(row.node_type||"").toUpperCase(),
+  url:row.canonical_url||"",desc:row.description||"",children:[],
+  has_children:Boolean(row.has_children),apiLoaded:false
+ }));
+}
+async function setActive(node){
+ if(loadingBranch)return;
+ loadingBranch=true;
+ try{
+  if(apiBase&&!node.apiLoaded&&(node.kind==="ROOT"||node.has_children!==false)){
+   el("#status").textContent="LOADING · "+node.name.toUpperCase();
+   node.children=await fetchLayer(node);node.apiLoaded=true;
+  }
+  const path=[];for(let p=node;p;p=p.parent)path.unshift(p);
+  for(let i=0;i<path.length;i++)registerNode(path[i],i?path[i-1]:null);
+  const keep=new Set(path.slice(-2).filter(n=>n.kind!=="ROOT").map(n=>n.id));
+  const children=node.children||[];
+  children.forEach(child=>{registerNode(child,node);keep.add(child.id)});
+  for(const id of [...objects.keys()])if(!keep.has(id))disposeObject(id);
+  for(const id of [...records.keys()])if(!path.some(n=>n.id===id)&&!children.some(n=>n.id===id))records.delete(id);
+  path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(addNode);
+  children.forEach(addNode);
+  activeNode=node;expanded.clear();expanded.add(node.id);
+  if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
+   const plaque=makeUrlPlaque(node);rootGroup.add(plaque);urlPlaques.set(node.id,plaque);
+  }
+  el("#count").textContent=objects.size+" ACTIVE PANELS · "+children.length+" IN THIS LAYER";
+  if(apiBase&&node.has_more)el("#status").textContent="MORE RESULTS AVAILABLE · ZOOM INTO A TOPIC";
+ }catch(error){
+  console.error("INFOMESH layer load failed",error);
+  el("#status").textContent="COULD NOT LOAD THIS LAYER · "+(error?.message||"TRY AGAIN");
+ }finally{loadingBranch=false}
 }
 function addNode(node){
  if(objects.has(node.id))return;
@@ -300,7 +325,7 @@ const urlPlaques=new Map();
 const enterDistance={CATEGORY:8.8,SUBCATEGORY:5.9,WEBSITE:4.3,PAGE:3.1,SECTION:2.2};
 const exitDistance={CATEGORY:14,SUBCATEGORY:9.5,WEBSITE:7, PAGE:5,SECTION:3.6};
 function autoExplore(now){
- if(now-lastAutoExplore<110)return;lastAutoExplore=now;
+ if(loadingBranch||now-lastAutoExplore<110)return;lastAutoExplore=now;
  if(activeNode!==tree&&controls.getDistance()>exitDistance[activeNode.kind]){
   const parent=activeNode.parent;if(parent){setActive(parent);controls.target.copy(positionFor(parent));controls.update();el("#status").textContent="ZOOMED OUT · "+parent.name.toUpperCase();return}
  }
@@ -347,11 +372,11 @@ function init(){
  });
 }
 function search(){const q=el("#search").value.trim().toLowerCase(),panel=el("#search-results");if(!q){panel.hidden=true;return}const matches=[...records.values()].filter(x=>(x.name+" "+x.kind+" "+(x.desc||"")).toLowerCase().includes(q)).slice(0,10);panel.innerHTML="";panel.hidden=false;if(!matches.length){panel.innerHTML="<p class=\"empty-result\">No match in the current seed map. Live indexing is the next stage.</p>";return}for(const n of matches){const b=document.createElement("button");b.className="search-result";b.innerHTML="<span>"+n.name+"</span><small>"+n.kind+"</small>";b.addEventListener("click",()=>{let p=n.parent;while(p){reveal(p);p=p.parent}focus(n);panel.hidden=true;el("#search").blur()});panel.append(b)}}
-function start(){
+async function start(){
  try{
   init();
-  setActive(tree);
-  el("#status").textContent="INTERNET REGIONS · ZOOM INTO A CATEGORY";
+  await setActive(tree);
+  if(!apiBase)el("#status").textContent="INTERNET REGIONS · ZOOM INTO A CATEGORY";
  }catch(error){
   console.error("INFOMESH startup failed",error);
   const status=el("#status");if(status)status.textContent="3D MAP COULD NOT START · "+(error?.message||"RELOAD TO RETRY");
