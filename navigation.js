@@ -44,3 +44,11 @@ export function isZoomReady(distance, kind) {
   const threshold = ENTER_DISTANCE[kind] ?? 0;
   return Number.isFinite(distance) && threshold > 0 && distance < threshold;
 }
+
+export function navigationDirection(cameraPosition, targetPosition) {
+  const dx = targetPosition.x - cameraPosition.x;
+  const dy = targetPosition.y - cameraPosition.y;
+  const dz = targetPosition.z - cameraPosition.z;
+  const length = Math.hypot(dx, dy, dz) || 1;
+  return [dx / length, dy / length, dz / length];
+}
