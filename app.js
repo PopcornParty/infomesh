@@ -535,9 +535,8 @@ function autoExplore(now){
   if(parent){
    void setActive(parent).then(()=>{
     if(activeNode===parent){
-     const nextTarget=positionFor(parent),shift=nextTarget.clone().sub(controls.target);
-     camera.position.add(shift);controls.target.copy(nextTarget);controls.update();
-     el("#status").textContent="ZOOMED OUT · "+parent.name.toUpperCase();
+     beginTravel(parent);
+     el("#status").textContent="MOVING OUT TO · "+parent.name.toUpperCase();
     }
    });
    return;
@@ -550,7 +549,7 @@ function autoExplore(now){
   const cameraGap=camera.position.distanceTo(destination);
   const targetGap=controls.target.distanceTo(destination);
   // The target and camera must both be approaching the same named region.
-  if(isZoomReady(cameraGap,node.kind)&&targetGap<limit*2.6&&cameraGap<best){candidate=node;best=cameraGap}
+  if(isZoomReady(cameraGap,node.kind)&&targetGap<limit*3.8&&cameraGap<best){candidate=node;best=cameraGap}
  }
  if(candidate){
   void setActive(candidate).then(()=>{
