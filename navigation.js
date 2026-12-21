@@ -1,9 +1,9 @@
 export const LAYER_DEPTH = Object.freeze({
-  SUBCATEGORY: 10,
-  WEBSITE: 7,
-  PAGE: 5,
-  SECTION: 3.5,
-  PARAGRAPH: 2.5
+  SUBCATEGORY: 24,
+  WEBSITE: 18,
+  PAGE: 12,
+  SECTION: 8,
+  PARAGRAPH: 5
 });
 
 export const ENTER_DISTANCE = Object.freeze({
