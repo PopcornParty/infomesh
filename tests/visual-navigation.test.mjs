@@ -3,25 +3,22 @@ import assert from "node:assert/strict";
 import { navigationDirection, LAYER_DEPTH, ENTER_DISTANCE } from "../navigation.js";
 import { readFile } from "node:fs/promises";
 
-test("the starfield is background-only and named panels are the navigable objects", async () => {
+test("the map contains named public-web nodes without a decorative starfield or fake sample pages", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  const cardStart = app.indexOf("function makeInfoCard(node)");
-  const cardEnd = app.indexOf("function makeUrlPlaque", cardStart);
-  const cardFactory = app.slice(cardStart, cardEnd);
-  const starsStart = app.indexOf("function addUniverseStars()");
-  const starsEnd = app.indexOf("function init()", starsStart);
-  const starsFactory = app.slice(starsStart, starsEnd);
-  assert.ok(cardFactory.includes("new THREE.BoxGeometry"));
-  assert.ok(!cardFactory.includes("makeIconOrb(node)"));
-  assert.ok(starsFactory.includes("new THREE.Points"));
-  assert.ok(!starsFactory.includes("nodeId"));
+  assert.ok(app.includes('const tree = {id:"internet"'));
+  assert.ok(app.includes('loadDomainCatalogue()'));
+  assert.ok(!app.includes("function addUniverseStars()"));
+  assert.ok(!app.includes("new THREE.Points"));
+  assert.ok(!app.includes("sample text node"));
+  assert.ok(!app.includes("Illustrative paragraph node"));
+  assert.ok(app.includes("function makeInfoCard(node)"));
 });
 
-test("navigation uses cursor-directed zoom and eased camera travel", async () => {
+test("navigation pans to a real object and zooms independently with eased camera travel", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
-  assert.ok(app.includes("controls.zoomToCursor=true"));
+  assert.ok(app.includes("controls.zoomToCursor=false"));
   assert.ok(app.includes("isZoomReady(targetGap,node.kind)"));
-  assert.ok(!app.includes("isZoomReady(cameraGap,node.kind)"));
+  assert.ok(app.includes("cameraToActive<zoomLimit"));
   assert.ok(app.includes("function beginTravel(node)"));
   assert.ok(app.includes("function updateTravel(now)"));
   assert.ok(app.includes("camera.position.lerpVectors"));
