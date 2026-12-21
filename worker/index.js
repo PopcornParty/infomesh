@@ -139,18 +139,22 @@ async function sitemapUrls(origin,robots) {
   }
   return [...new Set(pages)].filter(raw=>{try{const u=new URL(raw);return u.origin===origin&&robotsAllows(u.pathname,robots.rules)}catch{return false}}).slice(0,24);
 }
+async function markDiscovery(env,canonicalUrl,status,error="") {
+  await env.DB.prepare("UPDATE discovery_queue SET status=?,last_error=?,updated_at=CURRENT_TIMESTAMP WHERE canonical_url=?").bind(status,cleanText(error,300),canonicalUrl).run();
+}
 async function ensureWebsitePages(env,website) {
   const state=await env.DB.prepare("SELECT status FROM website_index_state WHERE website_node_id=?").bind(website.id).first();
-  if(state&&["indexed","blocked","empty"].includes(state.status))return;
+  if(state&&["indexed","blocked","empty"].includes(state.status)){await markDiscovery(env,website.canonical_url,"complete");return;}
+  await markDiscovery(env,website.canonical_url,"processing");
   let origin;
   try{origin=new URL(website.canonical_url).origin}catch{return}
   const robots=await loadRobots(origin);
   if(!robotsAllows(new URL(website.canonical_url).pathname,robots.rules)){
-    await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'blocked',CURRENT_TIMESTAMP,0,'Robots policy disallows the website root')").bind(website.id).run();return;
+    await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'blocked',CURRENT_TIMESTAMP,0,'Robots policy disallows the website root')").bind(website.id).run();await markDiscovery(env,website.canonical_url,"blocked","Robots policy disallows the website root");return;
   }
   const urls=await sitemapUrls(origin,robots);
   if(!urls.length){
-    await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'empty',CURRENT_TIMESTAMP,0,'No accessible same-site sitemap entries found')").bind(website.id).run();return;
+    await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'empty',CURRENT_TIMESTAMP,0,'No accessible same-site sitemap entries found')").bind(website.id).run();await markDiscovery(env,website.canonical_url,"complete","No accessible sitemap entries found");return;
   }
   const statements=[];
   for(const raw of urls){
@@ -160,7 +164,7 @@ async function ensureWebsitePages(env,website) {
     statements.push(env.DB.prepare("INSERT OR IGNORE INTO relationships(id,from_node,to_node,relationship_type,confidence,source_id) VALUES(?,?,?,'contains',1.0,?)").bind(stableId("edge",website.id+">"+pageId),website.id,pageId,website.source_id||null));
   }
   if(statements.length)await env.DB.batch(statements);
-  await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'indexed',CURRENT_TIMESTAMP,?,'')").bind(website.id,statements.length/2).run();
+  await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'indexed',CURRENT_TIMESTAMP,?,'')").bind(website.id,statements.length/2).run();await markDiscovery(env,website.canonical_url,"complete");
 }
 async function ensurePageBreakdown(env,page) {
   const existing=await env.DB.prepare("SELECT COUNT(*) AS n FROM relationships WHERE from_node=? AND relationship_type='contains'").bind(page.id).first();
@@ -218,11 +222,17 @@ async function route(request,env) {
   if(request.method==="OPTIONS")return new Response(null,{status:204});
   if(!env.DB)return json({error:"database_not_configured"},503);
   const url=new URL(request.url);
-  if(request.method==="POST"&&url.pathname==="/api/discover"){
+  if(request.method==="POST"&&(url.pathname==="/api/discover"||url.pathname==="/api/discover/batch")){
     if(!env.INGEST_TOKEN)return json({error:"ingestion_not_configured"},503);
     if(request.headers.get("authorization")!=="Bearer "+env.INGEST_TOKEN)return json({error:"unauthorized"},401);
-    const length=Number(request.headers.get("content-length")||0);if(length>12000)return json({error:"payload_too_large"},413);
+    const length=Number(request.headers.get("content-length")||0);if(length>48000)return json({error:"payload_too_large"},413);
     let payload;try{payload=await request.json()}catch{return json({error:"invalid_json"},400)}
+    if(url.pathname==="/api/discover/batch"){
+      if(!Array.isArray(payload.websites)||payload.websites.length<1||payload.websites.length>25)return json({error:"batch_must_contain_1_to_25_websites"},400);
+      const results=[];
+      for(const item of payload.websites)results.push(await addDiscoveredWebsite(env,item||{}));
+      return json({ok:true,received:results.length,accepted:results.filter(x=>!x.error).length,rejected:results.filter(x=>x.error).length,results},202);
+    }
     const result=await addDiscoveredWebsite(env,payload);
     return result.error?json(result,400):json({ok:true,...result},201);
   }
