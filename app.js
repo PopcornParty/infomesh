@@ -1,5 +1,6 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js";
 import { OrbitControls } from "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js";
+import { galaxyPosition, childOffset, isZoomReady, ENTER_DISTANCE } from "./navigation.js";
 
 // INFOMESH's first hierarchical exploration dataset is illustrative, not crawled.
 const tree = {
@@ -208,7 +209,9 @@ const records=new Map(), visible=new Set(), expanded=new Set(), objects=new Map(
 const kindSize={ROOT:.58,CATEGORY:.38,SUBCATEGORY:.27,WEBSITE:.21,PAGE:.16,SECTION:.12,PARAGRAPH:.09};
 let activeNode=tree,lastAutoExplore=0;
 function registerNode(node,parent=null){
- node.parent=parent;node.depth=parent?parent.depth+1:0;records.set(node.id,node);
+ node.parent=parent;node.depth=parent?parent.depth+1:0;
+ if(parent?._navForward)node._navForward=parent._navForward.clone();
+ records.set(node.id,node);
 }
 registerNode(tree);
 function makeLabel(text,color){const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");ctx.font="600 30px system-ui";const w=Math.ceil(ctx.measureText(text).width)+30;canvas.width=Math.min(520,w);canvas.height=58;ctx.font="600 30px system-ui";ctx.fillStyle="#"+color.toString(16).padStart(6,"0");ctx.fillText(text,12,39);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});const s=new THREE.Sprite(mat);s.scale.set(Math.min(canvas.width/95,4.8),.48,1);return s}
@@ -365,18 +368,25 @@ function makeUrlPlaque(node){
 }
 function positionFor(node){
  if(!node.parent)return new THREE.Vector3(0,0,0);
- const siblings=node.parent.children||[],i=Number.isInteger(node._slotIndex)?node._slotIndex:Math.max(0,siblings.indexOf(node)),count=Number.isInteger(node._slotCount)?node._slotCount:Math.max(1,siblings.length);
- // Top-level regions are placed along the visible spiral arms, so the bright
- // "stars" are actual zoom destinations rather than unreachable background dots.
+ const siblings=node.parent.children||[];
+ const i=Number.isInteger(node._slotIndex)?node._slotIndex:Math.max(0,siblings.indexOf(node));
+ const count=Number.isInteger(node._slotCount)?node._slotCount:Math.max(1,siblings.length);
  if(node.kind==="CATEGORY"&&node.parent.kind==="ROOT"){
-  const lane=Math.floor(i/5),arm=i%5,angle=arm*Math.PI*2/5+lane*.78+(i%2)*.12;
-  const radius=92+lane*92+(i%5)*7;
-  return new THREE.Vector3(Math.cos(angle)*radius,(lane%3-1)*11,Math.sin(angle)*radius);
+  const [x,y,z]=galaxyPosition(i);
+  return new THREE.Vector3(x,y,z);
  }
- const spread={CATEGORY:24,SUBCATEGORY:15,WEBSITE:9.5,PAGE:6.2,SECTION:4.0,PARAGRAPH:2.6}[node.kind]||3.5;
- const t=(i+.5)/count,y=1-2*t,r=Math.sqrt(Math.max(0,1-y*y)),angle=i*2.399963+node.depth*.31;
  const base=positionFor(node.parent);
- return base.add(new THREE.Vector3(Math.cos(angle)*r*spread,y*spread,Math.sin(angle)*r*spread));
+ let forward=node.parent._navForward?.clone();
+ if(!forward||forward.lengthSq()<1e-8)forward=base.clone().normalize();
+ if(forward.lengthSq()<1e-8)forward.set(0,0,1);
+ forward.normalize();
+ const reference=Math.abs(forward.y)>.92?new THREE.Vector3(0,0,1):new THREE.Vector3(0,1,0);
+ const right=new THREE.Vector3().crossVectors(forward,reference).normalize();
+ const up=new THREE.Vector3().crossVectors(right,forward).normalize();
+ const offset=childOffset(node.kind,i,count);
+ return base.addScaledVector(forward,offset.depth)
+  .addScaledVector(right,offset.right)
+  .addScaledVector(up,offset.up);
 }
 function disposeObject(id){
  const item=objects.get(id);if(!item)return;
@@ -424,6 +434,14 @@ async function setActive(node){
  if(loadingBranch)return;
  loadingBranch=true;
  try{
+  // Every layer inherits the direction the user is travelling through the map.
+  // Children are then arranged ahead of that focus, not on an unreachable sphere.
+  if(node!==tree){
+   if(node.parent?._navForward)node._navForward=node.parent._navForward.clone();
+   else node._navForward=camera.position.clone().sub(controls.target).normalize();
+   if(node._navForward.lengthSq()<1e-8)node._navForward.set(0,0,1);
+   node._navForward.normalize();
+  }
   if(apiBase&&!node.apiLoaded&&(node.kind==="ROOT"||node.kind==="WEBSITE"||node.kind==="PAGE"||node.has_children!==false)){
    el("#status").textContent="LOADING · "+node.name.toUpperCase();
    node.children=await fetchLayer(node);node.apiLoaded=true;
@@ -497,8 +515,8 @@ function addNode(node,lodScale=1){
  objects.set(node.id,{mesh,label:null});visible.add(node.id);
 }
 const urlPlaques=new Map();
-const enterDistance={CATEGORY:8.8,SUBCATEGORY:5.9,WEBSITE:4.3,PAGE:3.1,SECTION:2.2};
-const exitDistance={CATEGORY:14,SUBCATEGORY:9.5,WEBSITE:7, PAGE:5,SECTION:3.6};
+const enterDistance=ENTER_DISTANCE;
+const exitDistance={CATEGORY:15,SUBCATEGORY:12,WEBSITE:10,PAGE:8,SECTION:6,PARAGRAPH:4.5};
 function autoExplore(now){
  if(loadingBranch||now-lastAutoExplore<110)return;lastAutoExplore=now;
  // Panning across the galaxy is allowed at every depth. Only run the
@@ -526,8 +544,9 @@ function autoExplore(now){
  for(const node of activeNode.children||[]){
   const limit=enterDistance[node.kind]||0;
   const cameraGap=camera.position.distanceTo(positionFor(node));
-  const targetGap=controls.target.distanceTo(positionFor(node));
-  if(cameraGap<limit&&targetGap<Math.min(5,limit*.8)&&cameraGap<best){candidate=node;best=cameraGap}
+  // Zoom proximity is the only entry condition. Requiring the target to sit
+  // directly on each child made normal zoom navigation impossible.
+  if(isZoomReady(cameraGap,node.kind)&&cameraGap<best){candidate=node;best=cameraGap}
  }
  if(candidate){
   void setActive(candidate).then(()=>{
@@ -547,39 +566,38 @@ function highlight(){objects.forEach((o,id)=>{const active=id===selected;if(o.me
 function updateDetails(n){const parent=n.parent?'<p class="crumb">IN '+n.parent.name+'</p>':"";const url=n.url?'<p><a style="color:#5bd8ed" target="_blank" rel="noopener" href="'+n.url+'">Open original website/page ↗</a></p>':"";const desc=n.desc||({CATEGORY:"A major region of the public internet.",SUBCATEGORY:"A smaller subject area. Open it to discover websites.",WEBSITE:"A public website. Open it to explore its pages.",PAGE:"A page within this website. Open it to see sections.",SECTION:"A section within a page. Open it to see paragraph-level content.",PARAGRAPH:"A small text fragment. Real captured text and evidence will be shown when indexing is connected."}[n.kind]||"The top level of the map.");el("#detail").innerHTML='<div class="kind">'+n.kind+' · '+n.id+'</div>'+parent+'<h2>'+n.name+'</h2><p>'+desc+'</p>'+url+'<div class="connections"><small>'+(n.children?.length? "OPEN "+n.children.length+" CHILD NODES":"END OF CURRENT SAMPLE BRANCH")+'</small><div id="links"></div></div>';const box=el("#links");(n.children||[]).forEach(child=>{const b=document.createElement("button");b.textContent="↘  "+child.name+"  ·  "+child.kind;b.addEventListener("click",()=>focus(child));box.append(b)});if(n.parent){const b=document.createElement("button");b.textContent="↑  Back to "+n.parent.name;b.addEventListener("click",()=>focus(n.parent));box.append(b)}}
 function renderCategories(){const nav=el("#categories");nav.innerHTML="";(tree.children||[]).forEach(n=>{const b=document.createElement("button");b.className="category"+(n.id===selected?" active":"");b.textContent="◈  "+n.name;b.addEventListener("click",()=>focus(n));nav.append(b)})}
 function addUniverseStars(){
- // Build a reachable, navigable galaxy rather than stars parked beyond the camera limit.
- // The main spiral occupies a broad, thin 3D disk around the internet map.
- const count=9200,positions=new Float32Array(count*3);
- for(let i=0;i<6200;i++){
-  const arm=i%5,t=Math.random(),angle=arm*Math.PI*2/5+t*7.1+(Math.random()-.5)*.48,r=35+t*390;
-  positions[i*3]=Math.cos(angle)*r+(Math.random()-.5)*(5+t*12);
-  positions[i*3+1]=(Math.random()-.5)*(2+t*18);
-  positions[i*3+2]=Math.sin(angle)*r+(Math.random()-.5)*(5+t*12);
+ // A genuinely large galaxy: a navigable near disk plus distant spiral arms.
+ const count=16000,positions=new Float32Array(count*3);
+ for(let i=0;i<11000;i++){
+  const arm=i%5,t=Math.random(),angle=arm*Math.PI*2/5+t*7.1+(Math.random()-.5)*.48,r=70+t*2050;
+  positions[i*3]=Math.cos(angle)*r+(Math.random()-.5)*(8+t*22);
+  positions[i*3+1]=(Math.random()-.5)*(5+t*34);
+  positions[i*3+2]=Math.sin(angle)*r+(Math.random()-.5)*(8+t*22);
  }
- for(let i=6200;i<count;i++){
-  const a=Math.random()*Math.PI*2,r=28+Math.random()*430;
+ for(let i=11000;i<count;i++){
+  const a=Math.random()*Math.PI*2,r=55+Math.random()*2250;
   positions[i*3]=Math.cos(a)*r;
-  positions[i*3+1]=(Math.random()-.5)*(8+Math.random()*22);
+  positions[i*3+1]=(Math.random()-.5)*(12+Math.random()*38);
   positions[i*3+2]=Math.sin(a)*r;
  }
  const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
- const stars=new THREE.Points(geometry,new THREE.PointsMaterial({color:0xc5dcff,size:1.65,sizeAttenuation:true,transparent:true,opacity:.94,depthWrite:false}));
+ const stars=new THREE.Points(geometry,new THREE.PointsMaterial({color:0xc5dcff,size:1.8,sizeAttenuation:false,transparent:true,opacity:.9,depthWrite:false}));
  stars.frustumCulled=false;scene.add(stars);
- // Distant galaxy arms remain inside the expanded camera and clipping range.
- const far=new Float32Array(3600*3);
- for(let i=0;i<3600;i++){
-  const arm=i%4,t=Math.random(),angle=arm*Math.PI/2+t*4.7+(Math.random()-.5)*.35,r=300+t*760;
-  far[i*3]=Math.cos(angle)*r+(Math.random()-.5)*14;
-  far[i*3+1]=(Math.random()-.5)*(12+t*32);
-  far[i*3+2]=Math.sin(angle)*r+(Math.random()-.5)*14;
+ // Distant arms sit well beyond the central map but remain within camera range.
+ const far=new Float32Array(7200*3);
+ for(let i=0;i<7200;i++){
+  const arm=i%5,t=Math.random(),angle=arm*Math.PI*2/5+t*5.3+(Math.random()-.5)*.42,r=1050+t*3150;
+  far[i*3]=Math.cos(angle)*r+(Math.random()-.5)*24;
+  far[i*3+1]=(Math.random()-.5)*(18+t*55);
+  far[i*3+2]=Math.sin(angle)*r+(Math.random()-.5)*24;
  }
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(far,3));
- const distant=new THREE.Points(g,new THREE.PointsMaterial({color:0x788dff,size:1.9,sizeAttenuation:true,transparent:true,opacity:.72,depthWrite:false}));
+ const distant=new THREE.Points(g,new THREE.PointsMaterial({color:0x788dff,size:2.2,sizeAttenuation:false,transparent:true,opacity:.72,depthWrite:false}));
  distant.frustumCulled=false;scene.add(distant);
 }
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x010208);
- camera=new THREE.PerspectiveCamera(58,1,.1,2600);camera.position.set(0,0,48);
+ camera=new THREE.PerspectiveCamera(58,1,.1,6200);camera.position.set(0,0,320);
  renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -591,7 +609,7 @@ function init(){
  rootGroup=new THREE.Group();scene.add(rootGroup);
  controls=new OrbitControls(camera,renderer.domElement);
  controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=true;controls.screenSpacePanning=true;
- controls.minDistance=.45;controls.maxDistance=1800;controls.rotateSpeed=.72;controls.panSpeed=1.15;controls.zoomSpeed=.9;
+ controls.minDistance=.45;controls.maxDistance=3600;controls.rotateSpeed=.72;controls.panSpeed=1.15;controls.zoomSpeed=.9;
  controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
  const resize=()=>{const host=el("#three"),w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};
  if("ResizeObserver" in window)new ResizeObserver(resize).observe(el("#three"));else window.addEventListener("resize",resize);
