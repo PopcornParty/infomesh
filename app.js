@@ -428,14 +428,28 @@ function highlight(){objects.forEach((o,id)=>{const active=id===selected;if(o.me
 function updateDetails(n){const parent=n.parent?'<p class="crumb">IN '+n.parent.name+'</p>':"";const url=n.url?'<p><a style="color:#5bd8ed" target="_blank" rel="noopener" href="'+n.url+'">Open original website/page ↗</a></p>':"";const desc=n.desc||({CATEGORY:"A major region of the public internet.",SUBCATEGORY:"A smaller subject area. Open it to discover websites.",WEBSITE:"A public website. Open it to explore its pages.",PAGE:"A page within this website. Open it to see sections.",SECTION:"A section within a page. Open it to see paragraph-level content.",PARAGRAPH:"A small text fragment. Real captured text and evidence will be shown when indexing is connected."}[n.kind]||"The top level of the map.");el("#detail").innerHTML='<div class="kind">'+n.kind+' · '+n.id+'</div>'+parent+'<h2>'+n.name+'</h2><p>'+desc+'</p>'+url+'<div class="connections"><small>'+(n.children?.length? "OPEN "+n.children.length+" CHILD NODES":"END OF CURRENT SAMPLE BRANCH")+'</small><div id="links"></div></div>';const box=el("#links");(n.children||[]).forEach(child=>{const b=document.createElement("button");b.textContent="↘  "+child.name+"  ·  "+child.kind;b.addEventListener("click",()=>focus(child));box.append(b)});if(n.parent){const b=document.createElement("button");b.textContent="↑  Back to "+n.parent.name;b.addEventListener("click",()=>focus(n.parent));box.append(b)}}
 function renderCategories(){const nav=el("#categories");nav.innerHTML="";(tree.children||[]).forEach(n=>{const b=document.createElement("button");b.className="category"+(n.id===selected?" active":"");b.textContent="◈  "+n.name;b.addEventListener("click",()=>focus(n));nav.append(b)})}
 function addUniverseStars(){
- const count=5200,positions=new Float32Array(count*3);
- for(let i=0;i<count;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=85+Math.random()*390,ring=Math.sqrt(1-u*u);positions[i*3]=Math.cos(a)*ring*r;positions[i*3+1]=u*r;positions[i*3+2]=Math.sin(a)*ring*r;}
+ const count=7600,positions=new Float32Array(count*3);
+ for(let i=0;i<5200;i++){
+  const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=24+Math.random()*250,ring=Math.sqrt(1-u*u);
+  positions[i*3]=Math.cos(a)*ring*r;positions[i*3+1]=u*r;positions[i*3+2]=Math.sin(a)*ring*r;
+ }
+ for(let i=5200;i<count;i++){
+  const arm=i%4,t=Math.random(),angle=arm*Math.PI/2+t*5.2+(Math.random()-.5)*.55,r=18+t*225;
+  positions[i*3]=Math.cos(angle)*r+(Math.random()-.5)*5;
+  positions[i*3+1]=(Math.random()-.5)*(3+t*15);
+  positions[i*3+2]=Math.sin(angle)*r+(Math.random()-.5)*5;
+ }
  const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
- const stars=new THREE.Points(geometry,new THREE.PointsMaterial({color:0xb8d7ff,size:.72,sizeAttenuation:true,transparent:true,opacity:.82,depthWrite:false}));stars.frustumCulled=false;scene.add(stars);
- const far=new Float32Array(1800*3);
- for(let i=0;i<1800;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=260+Math.random()*620,ring=Math.sqrt(1-u*u);far[i*3]=Math.cos(a)*ring*r;far[i*3+1]=u*r;far[i*3+2]=Math.sin(a)*ring*r;}
+ const stars=new THREE.Points(geometry,new THREE.PointsMaterial({color:0xc5dcff,size:.9,sizeAttenuation:true,transparent:true,opacity:.88,depthWrite:false}));
+ stars.frustumCulled=false;scene.add(stars);
+ const far=new Float32Array(2200*3);
+ for(let i=0;i<2200;i++){
+  const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=180+Math.random()*520,ring=Math.sqrt(1-u*u);
+  far[i*3]=Math.cos(a)*ring*r;far[i*3+1]=u*r;far[i*3+2]=Math.sin(a)*ring*r;
+ }
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(far,3));
- const distant=new THREE.Points(g,new THREE.PointsMaterial({color:0x7185ff,size:1.15,transparent:true,opacity:.48,depthWrite:false}));distant.frustumCulled=false;scene.add(distant);
+ const distant=new THREE.Points(g,new THREE.PointsMaterial({color:0x788dff,size:1.2,transparent:true,opacity:.55,depthWrite:false}));
+ distant.frustumCulled=false;scene.add(distant);
 }
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x010208);
