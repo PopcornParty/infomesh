@@ -21,9 +21,9 @@ test("known website metadata is classified into an existing topic family", () =>
 });
 
 test("unknown website metadata creates a deterministic emerging topic", () => {
-  const result=classifyWebsite(new URL("https://example.org/"),"Marine archaeology","Underwater heritage research");
+  const result=classifyWebsite(new URL("https://example.org/"),"Quartz origami","Folding techniques and paper geometry");
   assert.equal(result.category,"Emerging Knowledge");
-  assert.match(result.subcategory,/Marine|Archaeology/i);
+  assert.match(result.subcategory,/Quartz|Origami/i);
   assert.equal(result.method,"automatic-new-topic");
 });
 
