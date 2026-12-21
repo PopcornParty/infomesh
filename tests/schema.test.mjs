@@ -24,6 +24,6 @@ test("graph lookups have supporting indexes", () => {
 });
 
 test("hierarchical graph queries have composite parent and child indexes", () => {
-  assert.match(sql, /idx_relationships_parent_type ON relationships\\(from_node, relationship_type, to_node\\)/);
-  assert.match(sql, /idx_relationships_child_type ON relationships\\(to_node, relationship_type, from_node\\)/);
+  assert.ok(sql.includes("idx_relationships_parent_type ON relationships(from_node, relationship_type, to_node)"));
+  assert.ok(sql.includes("idx_relationships_child_type ON relationships(to_node, relationship_type, from_node)"));
 });
