@@ -29,8 +29,12 @@ The protected `POST /api/discover` endpoint accepts one public HTTPS website's m
 
 The API exposes these bounded reads and protected ingestion:
 - `GET /api/health` — service and database status.
-- `GET /api/roots?limit=32` — top-level categories only.\n- `GET /api/children?parent_id=<id>&limit=32` — direct children of one category, topic, website or page; does not fetch sibling branches.\n- `GET /api/graph?limit=150` — diagnostic graph snapshot (not used by the zoom renderer).
-- `GET /api/search?q=term` — basic indexed text search.\n- `POST /api/discover` — protected single-site metadata intake.\n- `POST /api/discover/batch` — protected intake of up to 25 websites per request; each site is deduplicated and classified automatically.
+- `GET /api/roots?limit=32` — top-level categories only.
+- `GET /api/children?parent_id=<id>&limit=32` — direct children of one category, topic, website or page; does not fetch sibling branches.
+- `GET /api/graph?limit=150` — diagnostic graph snapshot (not used by the zoom renderer).
+- `GET /api/search?q=term` — basic indexed text search.
+- `POST /api/discover` — protected single-site metadata intake.
+- `POST /api/discover/batch` — protected intake of up to 25 websites per request; each site is deduplicated and classified automatically.
 
 No unauthenticated crawl or write endpoint is exposed. The ingestion routes require the Worker-only `INGEST_TOKEN`; public page expansion is read-triggered, bounded and robots-aware.
 
