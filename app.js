@@ -235,10 +235,14 @@ function panelTexture(node){
  if(kind==="CATEGORY")subtitle=(node.children?.length||0)+" TOPIC AREAS";
  else if(kind==="SUBCATEGORY")subtitle=(node.children?.length||0)+" WEBSITES";
  else if(kind==="PAGE")subtitle=node.url||"PAGE";
- else if(kind==="SECTION")subtitle="SECTION CONTENT";
- else if(kind==="PARAGRAPH")subtitle="SOURCE INFORMATION";
- if(subtitle){ctx.fillStyle="#a8bbd2";ctx.font="13px system-ui";ctx.fillText(subtitle.slice(0,48),145,166)}
- ctx.fillStyle=accent;ctx.fillRect(145,194,Math.min(170,24+(node.children?.length||0)*9),3);
+ else if(kind==="SECTION")subtitle=node.desc||"PAGE SECTION";
+ else if(kind==="PARAGRAPH")subtitle=node.desc||"SOURCE INFORMATION";
+ if(subtitle){
+  ctx.fillStyle="#a8bbd2";ctx.font=kind==="PARAGRAPH"?"12px system-ui":"13px system-ui";
+  if(kind==="PARAGRAPH"||kind==="SECTION")wrapCanvasText(ctx,subtitle,145,164,330,19);
+  else ctx.fillText(subtitle.slice(0,48),145,166);
+ }
+ ctx.fillStyle=accent;ctx.fillRect(145,224,Math.min(170,24+(node.children?.length||0)*9),3);
  ctx.fillStyle="#748ba7";ctx.font="10px system-ui";ctx.fillText("INFOMESH",145,230);
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=2;return tex;
 }
@@ -296,7 +300,7 @@ async function setActive(node){
  if(loadingBranch)return;
  loadingBranch=true;
  try{
-  if(apiBase&&!node.apiLoaded&&(node.kind==="ROOT"||node.has_children!==false)){
+  if(apiBase&&!node.apiLoaded&&(node.kind==="ROOT"||node.kind==="WEBSITE"||node.kind==="PAGE"||node.has_children!==false)){
    el("#status").textContent="LOADING · "+node.name.toUpperCase();
    node.children=await fetchLayer(node);node.apiLoaded=true;
   }else if(!apiBase&&node._siteRows&&!node._sitesLoaded){
@@ -310,13 +314,17 @@ async function setActive(node){
   }
   const path=[];for(let p=node;p;p=p.parent)path.unshift(p);
   for(let i=0;i<path.length;i++)registerNode(path[i],i?path[i-1]:null);
-  const keep=new Set(path.slice(-2).filter(n=>n.kind!=="ROOT").map(n=>n.id));
+  const rootCategories=tree.children||[];
+  rootCategories.forEach(category=>registerNode(category,tree));
+  const keep=new Set(rootCategories.map(category=>category.id));
+  path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(n=>keep.add(n.id));
   const children=node.children||[];
   children.forEach(child=>{registerNode(child,node);keep.add(child.id)});
   for(const id of [...objects.keys()])if(!keep.has(id))disposeObject(id);
-  for(const id of [...records.keys()])if(!path.some(n=>n.id===id)&&!children.some(n=>n.id===id))records.delete(id);
-  path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(addNode);
-  children.forEach(addNode);
+  for(const id of [...records.keys()])if(!keep.has(id))records.delete(id);
+  rootCategories.forEach(category=>addNode(category,node===tree?1:(path.includes(category)?1:.48)));
+  path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(n=>addNode(n,1));
+  children.forEach(child=>addNode(child,1));
   activeNode=node;expanded.clear();expanded.add(node.id);
   if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
    const plaque=makeUrlPlaque(node);rootGroup.add(plaque);urlPlaques.set(node.id,plaque);
@@ -328,9 +336,13 @@ async function setActive(node){
   el("#status").textContent="COULD NOT LOAD THIS LAYER · "+(error?.message||"TRY AGAIN");
  }finally{loadingBranch=false}
 }
-function addNode(node){
- if(objects.has(node.id))return;
+function addNode(node,lodScale=1){
+ if(objects.has(node.id)){
+  objects.get(node.id).mesh.scale.setScalar(lodScale);
+  return;
+ }
  const p=positionFor(node),mesh=makeInfoCard(node);
+ mesh.scale.setScalar(lodScale);
  mesh.position.copy(p);mesh.userData.nodeId=node.id;rootGroup.add(mesh);
  objects.set(node.id,{mesh,label:null});visible.add(node.id);
 }
@@ -340,7 +352,13 @@ const exitDistance={CATEGORY:14,SUBCATEGORY:9.5,WEBSITE:7, PAGE:5,SECTION:3.6};
 function autoExplore(now){
  if(loadingBranch||now-lastAutoExplore<110)return;lastAutoExplore=now;
  if(activeNode!==tree&&controls.getDistance()>exitDistance[activeNode.kind]){
-  const parent=activeNode.parent;if(parent){setActive(parent);controls.target.copy(positionFor(parent));controls.update();el("#status").textContent="ZOOMED OUT · "+parent.name.toUpperCase();return}
+  const parent=activeNode.parent;
+  if(parent){
+   void setActive(parent).then(()=>{
+    if(activeNode===parent){controls.target.copy(positionFor(parent));controls.update();el("#status").textContent="ZOOMED OUT · "+parent.name.toUpperCase()}
+   });
+   return;
+  }
  }
  let candidate=null,best=Infinity;
  for(const node of activeNode.children||[]){
@@ -350,8 +368,12 @@ function autoExplore(now){
   if(cameraGap<limit&&targetGap<Math.min(5,limit*.8)&&cameraGap<best){candidate=node;best=cameraGap}
  }
  if(candidate){
-  setActive(candidate);controls.target.copy(positionFor(candidate));controls.update();
-  el("#status").textContent="EXPLORING · "+candidate.name.toUpperCase();
+  void setActive(candidate).then(()=>{
+   if(activeNode===candidate){
+    controls.target.copy(positionFor(candidate));controls.update();
+    el("#status").textContent="EXPLORING · "+candidate.name.toUpperCase();
+   }
+  });
  }
 }
 function focus(node){if(!node)return;selected=node.id;reveal(node);const p=positionFor(node);controls.target.copy(p);const direction=camera.position.clone().sub(controls.target).normalize();if(direction.lengthSq()<.1)direction.set(0,0,1);camera.position.copy(p.clone().add(direction.multiplyScalar(Math.max(5,7-node.depth*.35))));controls.update();updateDetails(node);el("#details-panel").classList.add("open");el("#details-toggle").setAttribute("aria-expanded","true");highlight()}
