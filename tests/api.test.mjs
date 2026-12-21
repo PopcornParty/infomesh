@@ -36,7 +36,7 @@ test("children endpoint queries only one parent's direct contains edges", async 
   assert.equal(response.status, 200);
   assert.equal(body.parent_id, "science");
   assert.equal(body.children[0].id, "physics");
-  assert.match(db.calls[1].sql, /r.from_node = \?/);
+  assert.match(db.calls[1].sql, /r.from_node=\\?/);
   assert.match(db.calls[1].sql, /r.relationship_type='contains'/);
   assert.deepEqual(db.calls[1].params, ["science", 33]);
 });
