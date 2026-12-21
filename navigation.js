@@ -1,32 +1,33 @@
 export const LAYER_DEPTH = Object.freeze({
-  SUBCATEGORY: 5.2,
-  WEBSITE: 4.4,
-  PAGE: 3.5,
-  SECTION: 2.7,
-  PARAGRAPH: 2.0
+  SUBCATEGORY: 10,
+  WEBSITE: 7,
+  PAGE: 5,
+  SECTION: 3.5,
+  PARAGRAPH: 2.5
 });
 
 export const ENTER_DISTANCE = Object.freeze({
-  CATEGORY: 9,
-  SUBCATEGORY: 2.4,
-  WEBSITE: 2.5,
-  PAGE: 2.1,
-  SECTION: 1.7,
-  PARAGRAPH: 1.25
+  CATEGORY: 13,
+  SUBCATEGORY: 8,
+  WEBSITE: 6,
+  PAGE: 4.2,
+  SECTION: 3,
+  PARAGRAPH: 2.2
 });
 
 export function galaxyPosition(index) {
-  const lane = Math.floor(index / 5);
-  const arm = index % 5;
-  const angle = arm * Math.PI * 2 / 5 + lane * 0.78 + (index % 2) * 0.12;
-  const radius = 180 + lane * 190 + arm * 12;
+  // Category regions form a compact navigable ring. Background stars never
+  // represent destinations; these positions are occupied by named 3D panels.
+  const lane = Math.floor(index / 8);
+  const slot = index % 8;
+  const angle = slot * Math.PI * 2 / 8 + lane * 0.34;
+  const radius = 34 + lane * 13;
   return [
     Math.cos(angle) * radius,
-    (lane % 3 - 1) * 18,
+    Math.sin((index + 1) * 0.7) * 5,
     Math.sin(angle) * radius
   ];
 }
-
 export function childOffset(kind, index, count) {
   const depth = LAYER_DEPTH[kind] ?? 2.0;
   if (index <= 0 || count <= 1) return { depth, right: 0, up: 0 };
