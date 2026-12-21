@@ -12,6 +12,10 @@ test("the map contains named public-web nodes without a decorative starfield or 
   assert.ok(!app.includes("sample text node"));
   assert.ok(!app.includes("Illustrative paragraph node"));
   assert.ok(app.includes("function makeInfoCard(node)"));
+  assert.ok(app.includes("Show real website destinations in the opening view"));
+  assert.ok(app.includes("initialWebsiteCount>=72"));
+  assert.ok(app.includes("preview.kind===\"WEBSITE\"?.72:.46"));
+  assert.ok(app.includes("controls.touches.ONE=THREE.TOUCH.PAN"));
 });
 
 test("navigation pans to a real object and zooms independently with eased camera travel", async () => {
