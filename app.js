@@ -381,10 +381,22 @@ async function setActive(node){
   // This makes the universe feel continuous instead of appearing only after a layer switch.
   const previews=[];
   if(node===tree){
+   // Show real website destinations in the opening view, not just empty topic labels.
+   // Keep the initial scene light enough for phones; deeper domains load as the
+   // user explores a category and then a subcategory.
+   let initialWebsiteCount=0;
    for(const category of rootCategories){
-    for(const sub of (category.children||[]).slice(0,24)){
+    for(const sub of (category.children||[]).slice(0,8)){
      registerNode(sub,category);keep.add(sub.id);previews.push(sub);
+     for(const row of (sub._siteRows||[]).slice(0,3)){
+      if(initialWebsiteCount>=72)break;
+      const [, ,id,name,url]=row.split("|");
+      const site={id,name,kind:"WEBSITE",url,children:[],_slotIndex:initialWebsiteCount%3,_slotCount:3};
+      registerNode(site,sub);keep.add(site.id);previews.push(site);initialWebsiteCount++;
+     }
+     if(initialWebsiteCount>=72)break;
     }
+    if(initialWebsiteCount>=72)break;
    }
   }else if(node.kind==="CATEGORY"){
    for(const sub of children){
@@ -404,7 +416,7 @@ async function setActive(node){
   rootCategories.forEach(category=>addNode(category,node===tree?1:(path.includes(category)?1:.48)));
   path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(n=>addNode(n,1));
   children.forEach(child=>addNode(child,1));
-  previews.forEach(preview=>addNode(preview,.46));
+  previews.forEach(preview=>addNode(preview,preview.kind==="WEBSITE"?.72:.46));
   activeNode=node;
   node._enteredAtDistance=controls.getDistance();
   expanded.clear();expanded.add(node.id);
@@ -521,7 +533,7 @@ function updateDetails(n){const parent=n.parent?'<p class="crumb">IN '+n.parent.
 function renderCategories(){const nav=el("#categories");nav.innerHTML="";(tree.children||[]).forEach(n=>{const b=document.createElement("button");b.className="category"+(n.id===selected?" active":"");b.textContent="◈  "+n.name;b.addEventListener("click",()=>focus(n));nav.append(b)})}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x010208);
- camera=new THREE.PerspectiveCamera(58,1,.1,12000);camera.position.set(0,0,118);
+ camera=new THREE.PerspectiveCamera(58,1,.1,12000);camera.position.set(0,0,96);
  renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -533,7 +545,7 @@ function init(){
  controls=new OrbitControls(camera,renderer.domElement);
  controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=true;controls.screenSpacePanning=true;
  controls.minDistance=.65;controls.maxDistance=5200;controls.rotateSpeed=.62;controls.panSpeed=1.0;controls.zoomSpeed=1.12;controls.zoomToCursor=false;
- controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
+ controls.enableRotate=false;controls.mouseButtons.LEFT=THREE.MOUSE.PAN;controls.touches.ONE=THREE.TOUCH.PAN;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
  const resize=()=>{const host=el("#three"),w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};
  if("ResizeObserver" in window)new ResizeObserver(resize).observe(el("#three"));else window.addEventListener("resize",resize);
  resize();
