@@ -546,10 +546,11 @@ function autoExplore(now){
  for(const node of activeNode.children||[]){
   const limit=enterDistance[node.kind]||0;
   const destination=positionFor(node);
-  const cameraGap=camera.position.distanceTo(destination);
   const targetGap=controls.target.distanceTo(destination);
-  // The target and camera must both be approaching the same named region.
-  if(isZoomReady(cameraGap,node.kind)&&targetGap<limit*3.8&&cameraGap<best){candidate=node;best=cameraGap}
+  const zoomLimit=activeNode.kind==="ROOT"?90:(exitDistance[activeNode.kind]||30);
+  // Zoom-to-cursor moves the exploration target towards the panel. Measure
+  // that target, not camera-to-panel distance (the panel is ahead of the lens).
+  if(isZoomReady(targetGap,node.kind)&&controls.getDistance()<zoomLimit&&targetGap<best){candidate=node;best=targetGap}
  }
  if(candidate){
   void setActive(candidate).then(()=>{
