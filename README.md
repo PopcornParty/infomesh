@@ -2,11 +2,14 @@
 
 A cloud-hosted experiment in representing public web knowledge as a navigable, evidence-backed graph.
 
-## Foundation 01
+## Current foundation
 
-This is a responsive interface prototype with a small interactive Three.js graph, search over the example nodes, and connected-node inspection. It supports desktop pointer controls and mobile touch input.
+- Responsive Three.js interface prototype with desktop and mobile controls.
+- Read-only Cloudflare Worker API for health, graph and keyword search.
+- Initial D1 relational schema and migration for sources, nodes, page captures, sections, relationships and crawl queue.
+- Automated JavaScript and SQLite migration checks.
 
-**It is not a live web index.** The sample graph is illustrative. The listed source URLs have not been crawled or verified by INFOMESH.
+The interface still uses illustrative sample data unless a Worker API is deployed and configured. The schema exists, but the database and Worker have not yet been deployed. INFOMESH is **not a live web index** and has not yet crawled pages.
 
 ## Constraints
 
@@ -27,12 +30,18 @@ This is a responsive interface prototype with a small interactive Three.js graph
 
 Start with a small indexed relational data model. Add semantic retrieval or a graph database only when measured requirements justify it.
 
+## Deployment
+
+See [the cloud deployment guide](docs/CLOUD_DEPLOYMENT.md) for GitHub Pages and Cloudflare setup. Deployment requires a D1 database ID and Cloudflare configuration; no Worker or database is live yet.
+
 ## Roadmap
 
 - [x] Responsive interface and interactive graph prototype.
-- [ ] Cloud database schema and migrations.
+- [x] Initial cloud database schema and migration.
+- [x] Read-only Worker API foundation.
+- [ ] Deploy GitHub Pages frontend.
+- [ ] Deploy Cloudflare Worker and D1 database.
 - [ ] First permitted URL capture and extraction pipeline.
-- [ ] Evidence-backed graph API.
-- [ ] Replace sample data with API-backed graph.
+- [ ] Replace sample data with verified API-backed graph.
 - [ ] Incremental refresh and freshness tracking.
 - [ ] Retrieval and rendering benchmarks.
