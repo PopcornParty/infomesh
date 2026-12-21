@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { navigationDirection } from "../navigation.js";
+import { navigationDirection, LAYER_DEPTH, ENTER_DISTANCE } from "../navigation.js";
 import { readFile } from "node:fs/promises";
 
 test("the starfield is background-only and named panels are the navigable objects", async () => {
@@ -30,10 +30,14 @@ test("navigation uses cursor-directed zoom and eased camera travel", async () =>
 });
 
 test("every hierarchy level has a deliberate depth gap", async () => {
-  const nav = await import("../navigation.js");
-  const depths = ["SUBCATEGORY","WEBSITE","PAGE","SECTION","PARAGRAPH"].map(k => nav.LAYER_DEPTH[k]);
+  const kinds = ["SUBCATEGORY","WEBSITE","PAGE","SECTION","PARAGRAPH"];
+  const depths = kinds.map(k => LAYER_DEPTH[k]);
   assert.ok(depths.every((v,i) => i===0 || depths[i-1] > v));
-  assert.ok(depths.every(v => v >= 5));
+  assert.ok(kinds.every(k => LAYER_DEPTH[k] < ENTER_DISTANCE[k]),
+    "the first child must sit inside the zoom trigger radius");
+  const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
+  assert.ok(app.includes("enteredAt*1.42"),
+    "zooming back out must be measured relative to the distance used to enter the layer");
 });
 
 test("deeper layers are placed in front of the camera, never behind it", () => {
