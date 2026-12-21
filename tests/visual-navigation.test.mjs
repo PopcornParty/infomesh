@@ -20,6 +20,8 @@ test("the starfield is background-only and named panels are the navigable object
 test("navigation uses cursor-directed zoom and eased camera travel", async () => {
   const app = await readFile(new URL("../app.js", import.meta.url), "utf8");
   assert.ok(app.includes("controls.zoomToCursor=true"));
+  assert.ok(app.includes("isZoomReady(targetGap,node.kind)"));
+  assert.ok(!app.includes("isZoomReady(cameraGap,node.kind)"));
   assert.ok(app.includes("function beginTravel(node)"));
   assert.ok(app.includes("function updateTravel(now)"));
   assert.ok(app.includes("camera.position.lerpVectors"));
