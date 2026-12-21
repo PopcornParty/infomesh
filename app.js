@@ -301,6 +301,13 @@ function makeUrlPlaque(node){
 function positionFor(node){
  if(!node.parent)return new THREE.Vector3(0,0,0);
  const siblings=node.parent.children||[],i=Number.isInteger(node._slotIndex)?node._slotIndex:Math.max(0,siblings.indexOf(node)),count=Number.isInteger(node._slotCount)?node._slotCount:Math.max(1,siblings.length);
+ // Top-level regions are placed along the visible spiral arms, so the bright
+ // "stars" are actual zoom destinations rather than unreachable background dots.
+ if(node.kind==="CATEGORY"&&node.parent.kind==="ROOT"){
+  const lane=Math.floor(i/5),arm=i%5,angle=arm*Math.PI*2/5+lane*.78+(i%2)*.12;
+  const radius=92+lane*92+(i%5)*7;
+  return new THREE.Vector3(Math.cos(angle)*radius,(lane%3-1)*11,Math.sin(angle)*radius);
+ }
  const spread={CATEGORY:24,SUBCATEGORY:15,WEBSITE:9.5,PAGE:6.2,SECTION:4.0,PARAGRAPH:2.6}[node.kind]||3.5;
  const t=(i+.5)/count,y=1-2*t,r=Math.sqrt(Math.max(0,1-y*y)),angle=i*2.399963+node.depth*.31;
  const base=positionFor(node.parent);
@@ -421,15 +428,15 @@ const enterDistance={CATEGORY:8.8,SUBCATEGORY:5.9,WEBSITE:4.3,PAGE:3.1,SECTION:2
 const exitDistance={CATEGORY:14,SUBCATEGORY:9.5,WEBSITE:7, PAGE:5,SECTION:3.6};
 function autoExplore(now){
  if(loadingBranch||now-lastAutoExplore<110)return;lastAutoExplore=now;
- // Auto-layer changes only while the camera is exploring the current information node.
- // Panning out into the galaxy must never pull the user back to the old fixed point.
+ // Panning across the galaxy is allowed at every depth. Only run the
+ // zoom-out transition when the camera is still centred on the active node.
  const focusGap=controls.target.distanceTo(positionFor(activeNode));
- if(focusGap>Math.max(18,(activeNode.depth||0)*3))return;
+ const focusedOnActive=focusGap<=Math.max(18,(activeNode.depth||0)*3);
  const moreBase={ROOT:30,CATEGORY:12,SUBCATEGORY:7,WEBSITE:4.5,PAGE:3.2,SECTION:2.3}[activeNode.kind]||0;
  const loadedPages=Math.floor((activeNode.nextOffset||0)/32);
  const moreThreshold=moreBase/Math.pow(1.55,loadedPages);
  if(activeNode.has_more&&moreThreshold>0&&controls.getDistance()<moreThreshold)void fetchMoreChildren(activeNode);
- if(activeNode!==tree&&controls.getDistance()>exitDistance[activeNode.kind]){
+ if(activeNode!==tree&&focusedOnActive&&controls.getDistance()>exitDistance[activeNode.kind]){
   const parent=activeNode.parent;
   if(parent){
    void setActive(parent).then(()=>{
