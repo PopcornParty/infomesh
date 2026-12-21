@@ -257,6 +257,7 @@ function makeIconOrb(node){
  const group=new THREE.Group(),radius=node.kind==="CATEGORY"?.92:node.kind==="SUBCATEGORY"?.68:.48,accent=colors[node.kind]||0x8b9cff;
  group.add(new THREE.Mesh(new THREE.SphereGeometry(radius,24,18),new THREE.MeshStandardMaterial({color:0x101c36,metalness:.42,roughness:.24,emissive:accent,emissiveIntensity:.32})));
  group.add(new THREE.Mesh(new THREE.SphereGeometry(radius*1.22,20,14),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.09,side:THREE.BackSide,depthWrite:false})));
+ const orbit=new THREE.Mesh(new THREE.TorusGeometry(radius*1.48,.012,6,56),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.62}));orbit.rotation.set(.72,.18,.34);group.add(orbit);
  const canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
  const ctx=canvas.getContext("2d");
  if(node.kind==="WEBSITE"){
