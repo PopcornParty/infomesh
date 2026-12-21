@@ -139,6 +139,69 @@ async function sitemapUrls(origin,robots) {
   }
   return [...new Set(pages)].filter(raw=>{try{const u=new URL(raw);return u.origin===origin&&robotsAllows(u.pathname,robots.rules)}catch{return false}}).slice(0,24);
 }
+function extractPageLinks(html,baseUrl,robotsRules=[],limit=24) {
+  const base=new URL(baseUrl),out=[],seen=new Set();
+  for(const match of html.matchAll(/<a\b[^>]*?href\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi)){
+    const raw=(match[1]||match[2]||match[3]||"").replace(/&amp;/g,"&").trim();
+    if(!raw||/^(?:#|mailto:|tel:|javascript:|data:)/i.test(raw))continue;
+    try{
+      const u=safePublicUrl(new URL(raw,base).href);
+      if(!u||u.origin!==base.origin||u.pathname===base.pathname||!robotsAllows(u.pathname,robotsRules))continue;
+      if(/\.(?:css|js|mjs|json|xml|txt|pdf|zip|gz|png|jpe?g|gif|webp|svg|ico|mp[34]|webm|woff2?|ttf|eot)$/i.test(u.pathname))continue;
+      if(seen.has(u.href))continue;
+      seen.add(u.href);out.push(u.href);if(out.length>=limit)break;
+    }catch{}
+  }
+  return out;
+}
+function parseCommonCrawlRows(text,origin,robotsRules=[],limit=24) {
+  const out=[],seen=new Set();
+  for(const line of text.split(/\r?\n/)){
+    if(!line.trim())continue;
+    try{
+      const row=JSON.parse(line),u=safePublicUrl(row.url||"");
+      if(!u||u.origin!==origin||!robotsAllows(u.pathname,robotsRules)||seen.has(u.href))continue;
+      if(row.status&&String(row.status)!=="200")continue;
+      if(row["mime-detected"]&&!String(row["mime-detected"]).includes("html"))continue;
+      seen.add(u.href);out.push(u.href);if(out.length>=limit)break;
+    }catch{}
+  }
+  return out;
+}
+async function homepageUrls(origin,robots) {
+  try{
+    const page=await fetchText(origin+"/",262144,"text/html");
+    return page.ok?extractPageLinks(page.text,origin+"/",robots.rules,24):[];
+  }catch{return [];}
+}
+async function commonCrawlUrls(origin,robots) {
+  try{
+    const catalog=await fetchText("https://index.commoncrawl.org/collinfo.json",262144,"application/json");
+    if(!catalog.ok)return [];
+    const collections=JSON.parse(catalog.text);
+    const endpoint=collections.find(x=>typeof x["cdx-api"]==="string")?.["cdx-api"];
+    if(!endpoint)return [];
+    const query=new URL(endpoint);
+    query.searchParams.set("url",new URL(origin).hostname+"/*");
+    query.searchParams.set("output","json");
+    query.searchParams.set("filter","status:200");
+    query.searchParams.append("filter","mime-detected:text/html");
+    query.searchParams.set("fl","url,status,mime-detected");
+    query.searchParams.set("collapse","urlkey");
+    query.searchParams.set("limit","24");
+    const response=await fetchText(query.href,262144);
+    return response.ok?parseCommonCrawlRows(response.text,origin,robots.rules,24):[];
+  }catch{return [];}
+}
+async function discoverWebsiteUrls(origin,robots) {
+  const sitemap=await sitemapUrls(origin,robots);
+  if(sitemap.length>=24)return sitemap.slice(0,24);
+  const homepage=await homepageUrls(origin,robots);
+  const merged=[...new Set([...sitemap,...homepage])].slice(0,24);
+  if(merged.length>=24)return merged;
+  const archive=await commonCrawlUrls(origin,robots);
+  return [...new Set([...merged,...archive])].slice(0,24);
+}
 async function markDiscovery(env,canonicalUrl,status,error="") {
   await env.DB.prepare("UPDATE discovery_queue SET status=?,last_error=?,updated_at=CURRENT_TIMESTAMP WHERE canonical_url=?").bind(status,cleanText(error,300),canonicalUrl).run();
 }
@@ -152,7 +215,7 @@ async function ensureWebsitePages(env,website) {
   if(!robotsAllows(new URL(website.canonical_url).pathname,robots.rules)){
     await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'blocked',CURRENT_TIMESTAMP,0,'Robots policy disallows the website root')").bind(website.id).run();await markDiscovery(env,website.canonical_url,"blocked","Robots policy disallows the website root");return;
   }
-  const urls=await sitemapUrls(origin,robots);
+  const urls=await discoverWebsiteUrls(origin,robots);
   if(!urls.length){
     await env.DB.prepare("INSERT OR REPLACE INTO website_index_state(website_node_id,status,last_checked_at,page_count,last_error) VALUES(?,'empty',CURRENT_TIMESTAMP,0,'No accessible same-site sitemap entries found')").bind(website.id).run();await markDiscovery(env,website.canonical_url,"complete","No accessible sitemap entries found");return;
   }
@@ -160,7 +223,7 @@ async function ensureWebsitePages(env,website) {
   for(const raw of urls){
     const u=safePublicUrl(raw);if(!u||u.origin!==origin)continue;
     const pageId=stableId("page",u.href);
-    statements.push(env.DB.prepare("INSERT OR IGNORE INTO nodes(id,label,node_type,description,canonical_url,source_id) VALUES(?,?,'PAGE','Discovered from the public sitemap. Open the source page for its full content.',?,?)").bind(pageId,labelFromUrl(u.href),u.href,website.source_id||null));
+    statements.push(env.DB.prepare("INSERT OR IGNORE INTO nodes(id,label,node_type,description,canonical_url,source_id) VALUES(?,?,'PAGE','Discovered from public site links, sitemap or the Common Crawl URL index. Open the source page for its full content.',?,?)").bind(pageId,labelFromUrl(u.href),u.href,website.source_id||null));
     statements.push(env.DB.prepare("INSERT OR IGNORE INTO relationships(id,from_node,to_node,relationship_type,confidence,source_id) VALUES(?,?,?,'contains',1.0,?)").bind(stableId("edge",website.id+">"+pageId),website.id,pageId,website.source_id||null));
   }
   if(statements.length)await env.DB.batch(statements);
@@ -275,7 +338,7 @@ async function route(request,env) {
   }
   return json({error:"not_found"},404);
 }
-export { classifyWebsite, parseRobots, robotsAllows, safePublicUrl };
+export { classifyWebsite, parseRobots, robotsAllows, safePublicUrl, extractPageLinks, parseCommonCrawlRows };
 export default {
   async fetch(request,env) {
     try{return cors(request,await route(request,env));}
