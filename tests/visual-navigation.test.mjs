@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { navigationDirection } from "../navigation.js";
 import { readFile } from "node:fs/promises";
 
 test("the starfield is background-only and named panels are the navigable objects", async () => {
@@ -31,4 +32,12 @@ test("every hierarchy level has a deliberate depth gap", async () => {
   const depths = ["SUBCATEGORY","WEBSITE","PAGE","SECTION","PARAGRAPH"].map(k => nav.LAYER_DEPTH[k]);
   assert.ok(depths.every((v,i) => i===0 || depths[i-1] > v));
   assert.ok(depths.every(v => v >= 5));
+});
+
+test("deeper layers are placed in front of the camera, never behind it", () => {
+  const forward = navigationDirection({x:0,y:0,z:10},{x:0,y:0,z:0});
+  assert.deepEqual(forward,[0,0,-1]);
+  const diagonal = navigationDirection({x:2,y:3,z:4},{x:5,y:7,z:8});
+  assert.ok(diagonal[0] > 0 && diagonal[1] > 0 && diagonal[2] > 0);
+  assert.ok(Math.abs(Math.hypot(...diagonal)-1) < 1e-10);
 });
