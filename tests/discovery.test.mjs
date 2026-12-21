@@ -67,6 +67,6 @@ test("Common Crawl results are filtered to unique public HTML pages on the same 
     {url:"https://example.org/file.pdf",status:"200","mime-detected":"application/pdf"},
     {url:"https://other.example/page",status:"200","mime-detected":"text/html"},
     {url:"http://example.org/insecure",status:"200","mime-detected":"text/html"}
-  ].map(x=>JSON.stringify(x)).join("\\n");
+  ].map(x=>JSON.stringify(x)).join("\n");
   assert.deepEqual(parseCommonCrawlRows(rows,"https://example.org"),["https://example.org/about"]);
 });
