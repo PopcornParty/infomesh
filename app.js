@@ -122,7 +122,9 @@ for (const [category,subs] of generatedCategories) {
  else tree.children.push({id,name:category,kind:"CATEGORY",children:additions});
 }
 
-}\n\nconst colors={ROOT:0xffffff,CATEGORY:0x5bd8ed,SUBCATEGORY:0x6595ff,WEBSITE:0xa58cff,PAGE:0x6ee7ad,SECTION:0xf3c76a,PARAGRAPH:0xf29b70};
+}
+
+const colors={ROOT:0xffffff,CATEGORY:0x5bd8ed,SUBCATEGORY:0x6595ff,WEBSITE:0xa58cff,PAGE:0x6ee7ad,SECTION:0xf3c76a,PARAGRAPH:0xf29b70};
 const el=s=>document.querySelector(s);
 let scene,camera,renderer,controls,ray,mouse,rootGroup,selected="internet";
 const records=new Map(), visible=new Set(), expanded=new Set(), objects=new Map();
