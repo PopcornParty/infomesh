@@ -207,7 +207,7 @@ const el=s=>document.querySelector(s);
 let scene,camera,renderer,controls,ray,mouse,rootGroup,selected="internet";
 const records=new Map(), visible=new Set(), expanded=new Set(), objects=new Map();
 const kindSize={ROOT:.58,CATEGORY:.38,SUBCATEGORY:.27,WEBSITE:.21,PAGE:.16,SECTION:.12,PARAGRAPH:.09};
-let activeNode=tree,lastAutoExplore=0;
+let activeNode=tree,lastAutoExplore=0,travel=null;
 function registerNode(node,parent=null){
  node.parent=parent;node.depth=parent?parent.depth+1:0;
  if(parent?._navForward)node._navForward=parent._navForward.clone();
@@ -324,7 +324,7 @@ function panelTexture(node){
 function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight){const words=String(text||"").split(/\s+/);let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight}else line=test}ctx.fillText(line,x,y)}
 function roundedShape(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s}
 function cardDimensions(kind){
- return {CATEGORY:[4.2,2.35],SUBCATEGORY:[3.7,2.1],WEBSITE:[3.65,2.05],PAGE:[3.25,1.85],SECTION:[2.8,1.55],PARAGRAPH:[2.45,1.3]}[kind]||[3.1,1.8];
+ return {CATEGORY:[5.8,3.25],SUBCATEGORY:[4.8,2.7],WEBSITE:[4.25,2.4],PAGE:[3.65,2.05],SECTION:[3.15,1.78],PARAGRAPH:[2.8,1.58]}[kind]||[3.1,1.8];
 }
 function makeIconOrb(node){
  const group=new THREE.Group(),radius=node.kind==="CATEGORY"?.92:node.kind==="SUBCATEGORY"?.68:.48,accent=colors[node.kind]||0x8b9cff;
@@ -347,13 +347,16 @@ function makeIconOrb(node){
  group.userData.nodeId=node.id;return group;
 }
 function makeInfoCard(node){
- if(["CATEGORY","SUBCATEGORY","WEBSITE"].includes(node.kind))return makeIconOrb(node);
+ // Every navigable object is a named 3D panel. The starfield is background only.
  const [w,h]=cardDimensions(node.kind),group=new THREE.Group(),texture=panelTexture(node);
- const backing=new THREE.Mesh(new THREE.BoxGeometry(w,h,.16),new THREE.MeshStandardMaterial({color:0x10243a,metalness:.52,roughness:.3}));
+ const accent=colors[node.kind]||0x79d9ed;
+ const backing=new THREE.Mesh(new THREE.BoxGeometry(w,h,.22),new THREE.MeshStandardMaterial({color:0x10243a,metalness:.38,roughness:.34,emissive:accent,emissiveIntensity:.035}));
  group.add(backing);
+ const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w+.08,h+.08,.24)),new THREE.LineBasicMaterial({color:accent,transparent:true,opacity:.8}));
+ group.add(edge);
  const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false});
- const front=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),material);front.position.z=.086;group.add(front);
- const back=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),material);back.position.z=-.086;back.rotation.y=Math.PI;group.add(back);
+ const front=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),material);front.position.z=.116;group.add(front);
+ const back=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),material);back.position.z=-.116;back.rotation.y=Math.PI;group.add(back);
  group.userData.nodeId=node.id;return group;
 }
 function makeUrlPlaque(node){
@@ -516,9 +519,9 @@ function addNode(node,lodScale=1){
 }
 const urlPlaques=new Map();
 const enterDistance=ENTER_DISTANCE;
-const exitDistance={CATEGORY:15,SUBCATEGORY:12,WEBSITE:10,PAGE:8,SECTION:6,PARAGRAPH:4.5};
+const exitDistance={CATEGORY:34,SUBCATEGORY:26,WEBSITE:20,PAGE:15,SECTION:11,PARAGRAPH:8};
 function autoExplore(now){
- if(loadingBranch||now-lastAutoExplore<110)return;lastAutoExplore=now;
+ if(loadingBranch||travel||now-lastAutoExplore<75)return;lastAutoExplore=now;
  // Panning across the galaxy is allowed at every depth. Only run the
  // zoom-out transition when the camera is still centred on the active node.
  const focusGap=controls.target.distanceTo(positionFor(activeNode));
@@ -543,22 +546,34 @@ function autoExplore(now){
  let candidate=null,best=Infinity;
  for(const node of activeNode.children||[]){
   const limit=enterDistance[node.kind]||0;
-  const cameraGap=camera.position.distanceTo(positionFor(node));
-  // Zoom proximity is the only entry condition. Requiring the target to sit
-  // directly on each child made normal zoom navigation impossible.
-  if(isZoomReady(cameraGap,node.kind)&&cameraGap<best){candidate=node;best=cameraGap}
+  const destination=positionFor(node);
+  const cameraGap=camera.position.distanceTo(destination);
+  const targetGap=controls.target.distanceTo(destination);
+  // The target and camera must both be approaching the same named region.
+  if(isZoomReady(cameraGap,node.kind)&&targetGap<limit*2.6&&cameraGap<best){candidate=node;best=cameraGap}
  }
  if(candidate){
   void setActive(candidate).then(()=>{
    if(activeNode===candidate){
     // Translate the camera with the moving focus. Re-aiming the target alone
     // makes OrbitControls spin around an old, fixed point and feels like a turntable.
-    const nextTarget=positionFor(candidate),shift=nextTarget.clone().sub(controls.target);
-    camera.position.add(shift);controls.target.copy(nextTarget);controls.update();
-    el("#status").textContent="EXPLORING · "+candidate.name.toUpperCase();
+    beginTravel(candidate);
+    el("#status").textContent="MOVING INTO · "+candidate.name.toUpperCase();
    }
   });
  }
+}
+function beginTravel(node){
+ const nextTarget=positionFor(node),shift=nextTarget.clone().sub(controls.target);
+ travel={fromCamera:camera.position.clone(),toCamera:camera.position.clone().add(shift),fromTarget:controls.target.clone(),toTarget:nextTarget.clone(),started:performance.now(),duration:620,node};
+ controls.enabled=false;
+}
+function updateTravel(now){
+ if(!travel)return;
+ const t=Math.min(1,(now-travel.started)/travel.duration),e=t*t*(3-2*t);
+ camera.position.lerpVectors(travel.fromCamera,travel.toCamera,e);
+ controls.target.lerpVectors(travel.fromTarget,travel.toTarget,e);
+ if(t>=1){const node=travel.node;travel=null;controls.enabled=true;controls.update();el("#status").textContent="EXPLORING · "+node.name.toUpperCase()}
 }
 function focus(node){if(!node)return;selected=node.id;reveal(node);const p=positionFor(node);controls.target.copy(p);const direction=camera.position.clone().sub(controls.target).normalize();if(direction.lengthSq()<.1)direction.set(0,0,1);camera.position.copy(p.clone().add(direction.multiplyScalar(Math.max(5,7-node.depth*.35))));controls.update();updateDetails(node);el("#details-panel").classList.add("open");el("#details-toggle").setAttribute("aria-expanded","true");highlight()}
 function drawCrossLinks(){for(const n of records.values()){if(!visible.has(n.id)||!n.related)continue;for(const id of n.related){if(!visible.has(id)||!records.has(id))continue;const key=[n.id,id].sort().join("::");if(crossEdges.has(key))continue;const a=positionFor(n),b=positionFor(records.get(id));const curve=new THREE.QuadraticBezierCurve3(a,a.clone().lerp(b,.5).add(new THREE.Vector3(0,2.4,0)),b);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),new THREE.LineDashedMaterial({color:0x527ba8,dashSize:.35,gapSize:.22,transparent:true,opacity:.55}));line.computeLineDistances();rootGroup.add(line);crossEdges.add(key)}}}
@@ -597,7 +612,7 @@ function addUniverseStars(){
 }
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x010208);
- camera=new THREE.PerspectiveCamera(58,1,.1,6200);camera.position.set(0,0,320);
+ camera=new THREE.PerspectiveCamera(58,1,.1,12000);camera.position.set(0,0,118);
  renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -609,15 +624,15 @@ function init(){
  rootGroup=new THREE.Group();scene.add(rootGroup);
  controls=new OrbitControls(camera,renderer.domElement);
  controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=true;controls.screenSpacePanning=true;
- controls.minDistance=.45;controls.maxDistance=3600;controls.rotateSpeed=.72;controls.panSpeed=1.15;controls.zoomSpeed=.9;
+ controls.minDistance=.65;controls.maxDistance=5200;controls.rotateSpeed=.62;controls.panSpeed=1.0;controls.zoomSpeed=1.12;controls.zoomToCursor=true;
  controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
  const resize=()=>{const host=el("#three"),w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};
  if("ResizeObserver" in window)new ResizeObserver(resize).observe(el("#three"));else window.addEventListener("resize",resize);
  resize();
  let lastFrame=performance.now();
  renderer.setAnimationLoop(()=>{
-  const now=performance.now();controls.update();
-  if(now-lastFrame>100){autoExplore(now);lastFrame=now}
+  const now=performance.now();updateTravel(now);controls.update();
+  if(now-lastFrame>75){autoExplore(now);lastFrame=now}
   renderer.render(scene,camera);
  });
 }
