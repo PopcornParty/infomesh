@@ -23,12 +23,16 @@ The migrations create source records, graph nodes, page captures, page sections,
 
 Deploy `worker/index.js` as a Cloudflare Worker named `infomesh-api` and bind the D1 database using the binding name **DB**. The binding and migration directory are already described in `wrangler.toml`.
 
-The API keeps public reads bounded. Website pages and page sections are discovered only when that exact website or page is entered in the 3D map. It reads a site's robots.txt first, respects Allow/Disallow rules, uses same-origin sitemaps, limits each website to 24 discovered pages per pass, caps page HTML at 256 KB, and stores only short text snippets (up to 18 words per extracted passage). Sites without accessible sitemaps remain unexpanded rather than being guessed.\n\nThe protected `POST /api/discover` endpoint accepts one public HTTPS website's metadata and automatically creates or reuses its category, subcategory, website node and discovery-queue entry. It requires the Cloudflare Worker secret `INGEST_TOKEN`; do not put this secret in `config.js` or browser code. Set it as a Worker secret before using an external discovery adapter. Unknown topics are filed under an automatically created `Emerging Knowledge` category and a generated topic subcategory until classification improves.\n\nThe API exposes these bounded reads and protected ingestion:
+The API keeps public reads bounded. Website pages and page sections are discovered only when that exact website or page is entered in the 3D map. It reads a site's robots.txt first, respects Allow/Disallow rules, uses same-origin sitemaps, limits each website to 24 discovered pages per pass, caps page HTML at 256 KB, and stores only short text snippets (up to 18 words per extracted passage). Sites without accessible sitemaps remain unexpanded rather than being guessed.
+
+The protected `POST /api/discover` endpoint accepts one public HTTPS website's metadata and automatically creates or reuses its category, subcategory, website node and discovery-queue entry. It requires the Cloudflare Worker secret `INGEST_TOKEN`; do not put this secret in `config.js` or browser code. Set it as a Worker secret before using an external discovery adapter. Unknown topics are filed under an automatically created `Emerging Knowledge` category and a generated topic subcategory until classification improves.
+
+The API exposes these bounded reads and protected ingestion:
 - `GET /api/health` — service and database status.
 - `GET /api/roots?limit=32` — top-level categories only.\n- `GET /api/children?parent_id=<id>&limit=32` — direct children of one category, topic, website or page; does not fetch sibling branches.\n- `GET /api/graph?limit=150` — diagnostic graph snapshot (not used by the zoom renderer).
-- `GET /api/search?q=term` — basic indexed text search.\n- `POST /api/discover` — protected metadata intake; automatically creates missing topic nodes and queues the website for indexing.
+- `GET /api/search?q=term` — basic indexed text search.\n- `POST /api/discover` — protected single-site metadata intake.\n- `POST /api/discover/batch` — protected intake of up to 25 websites per request; each site is deduplicated and classified automatically.
 
-No public crawl or write endpoint is enabled yet. This avoids exposing an unauthenticated URL-ingestion service before rate limits, robots checks, abuse controls and crawl policies are in place.
+No unauthenticated crawl or write endpoint is exposed. The ingestion routes require the Worker-only `INGEST_TOKEN`; public page expansion is read-triggered, bounded and robots-aware.
 
 ## 4. Connect the visual client
 
