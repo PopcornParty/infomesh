@@ -126,7 +126,12 @@ if(!apiBase){
  }
 }
 function stripUnindexedWebsitePages(node){
- if(node.kind==="WEBSITE"){node.children=[];return}
+ if(node.kind==="WEBSITE"){
+  // Keep only known, real page URLs from the hand-curated seed; remove all
+  // illustrative section and paragraph placeholders until public indexing exists.
+  node.children=(node.children||[]).filter(child=>child.kind==="PAGE").map(page=>({...page,children:[]}));
+  return;
+ }
  (node.children||[]).forEach(stripUnindexedWebsitePages);
 }
 if(!apiBase)tree.children.forEach(stripUnindexedWebsitePages);
@@ -372,6 +377,12 @@ async function setActive(node){
    }
   }else if(node.kind==="CATEGORY"){
    for(const sub of children){
+    const sites=sub._siteRows||[];
+    sites.slice(0,12).forEach((row,index)=>{
+     const [, ,id,name,url]=row.split("|");
+     const site={id,name,kind:"WEBSITE",url,children:[],_slotIndex:index,_slotCount:sites.length};
+     registerNode(site,sub);keep.add(site.id);previews.push(site);
+    });
     for(const site of (sub.children||[]).slice(0,12)){
      registerNode(site,sub);keep.add(site.id);previews.push(site);
     }
