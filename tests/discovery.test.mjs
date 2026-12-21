@@ -45,7 +45,7 @@ test("discovery endpoint protects writes and automatically creates graph taxonom
   const DB=mockDb();
   const denied=await worker.fetch(new Request("https://infomesh.test/api/discover",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url:"https://example.org/"})}),{DB,INGEST_TOKEN:"secret"});
   assert.equal(denied.status,401);
-  const accepted=await worker.fetch(new Request("https://infomesh.test/api/discover",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer secret"},body:JSON.stringify({url:"https://example.org/",title:"Marine archaeology",description:"Underwater heritage research"})}),{DB,INGEST_TOKEN:"secret"});
+  const accepted=await worker.fetch(new Request("https://infomesh.test/api/discover",{method:"POST",headers:{"content-type":"application/json","authorization":"Bearer secret"},body:JSON.stringify({url:"https://example.org/",title:"Quartz origami",description:"Folding techniques and paper geometry"})}),{DB,INGEST_TOKEN:"secret"});
   const body=await accepted.json();
   assert.equal(accepted.status,201);
   assert.equal(body.ok,true);
