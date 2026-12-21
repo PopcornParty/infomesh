@@ -133,15 +133,65 @@ const crossEdges=new Set();
 function indexTree(node,parent=null,depth=0){node.parent=parent;node.depth=depth;records.set(node.id,node);(node.children||[]).forEach(c=>indexTree(c,node,depth+1))}
 indexTree(tree);
 function makeLabel(text,color){const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");ctx.font="600 30px system-ui";const w=Math.ceil(ctx.measureText(text).width)+30;canvas.width=Math.min(520,w);canvas.height=58;ctx.font="600 30px system-ui";ctx.fillStyle="#"+color.toString(16).padStart(6,"0");ctx.fillText(text,12,39);const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;const mat=new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false});const s=new THREE.Sprite(mat);s.scale.set(Math.min(canvas.width/95,4.8),.48,1);return s}
+function panelTexture(title,subtitle,kind){
+ const canvas=document.createElement("canvas");canvas.width=1024;canvas.height=600;const ctx=canvas.getContext("2d");
+ const accent="#"+(colors[kind]||0x79d9ed).toString(16).padStart(6,"0");
+ const g=ctx.createLinearGradient(0,0,1024,600);g.addColorStop(0,"#14243b");g.addColorStop(.55,"#091426");g.addColorStop(1,"#050b16");ctx.fillStyle=g;ctx.fillRect(0,0,1024,600);
+ ctx.strokeStyle=accent;ctx.lineWidth=8;ctx.strokeRect(8,8,1008,584);
+ ctx.fillStyle=accent;ctx.globalAlpha=.12;ctx.fillRect(24,24,976,552);ctx.globalAlpha=1;
+ if(kind==="WEBSITE"){ctx.beginPath();ctx.arc(118,122,58,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();ctx.strokeStyle="#eaf8ff";ctx.lineWidth=5;ctx.beginPath();ctx.arc(118,122,38,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(118,122,17,38,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(80,122);ctx.lineTo(156,122);ctx.stroke();}
+ ctx.fillStyle="#8eaac8";ctx.font="bold 25px system-ui";ctx.fillText(kind,kind==="WEBSITE"?210:54,kind==="WEBSITE"?92:82);
+ ctx.fillStyle="#f1f7ff";ctx.font="700 52px system-ui";wrapCanvasText(ctx,title,kind==="WEBSITE"?210:54,kind==="WEBSITE"?175:180,kind==="WEBSITE"?740:900,62);
+ ctx.fillStyle="#a9bdd5";ctx.font="28px system-ui";wrapCanvasText(ctx,subtitle||"Explore this layer of the internet",54,kind==="WEBSITE"?300:330,900,43);
+ ctx.fillStyle=accent;ctx.font="bold 21px system-ui";ctx.fillText("INFOMESH  /  THE LIVING INTERNET",54,548);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
+}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight){const words=String(text||"").split(/\\s+/);let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight}else line=test}ctx.fillText(line,x,y)}
+function roundedShape(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s}
+function makeInfoCard(node){
+ const kind=node.kind,w=kind==="WEBSITE"?3.8:kind==="PAGE"?3.15:kind==="SECTION"?2.7:2.25,h=kind==="WEBSITE"?2.15:kind==="PAGE"?2.0:kind==="SECTION"?1.45:1.2;
+ const group=new THREE.Group(),shape=roundedShape(w,h,.16),back=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.12,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0x10243a,metalness:.58,roughness:.28}));
+ group.add(back);
+ const tex=panelTexture(node.name,node.url||node.desc||({PAGE:"PAGE · OPEN THIS PAGE TO EXPLORE ITS CONTENT",SECTION:"SECTION · A PART OF THIS PAGE",PARAGRAPH:"TEXT FRAGMENT · SOURCE EVIDENCE WILL APPEAR WHEN INDEXED"}[kind]||""),kind);
+ const front=new THREE.Mesh(new THREE.PlaneGeometry(w-.1,h-.1),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:false,toneMapped:false}));
+ front.position.z=.135;group.add(front);
+ const border=new THREE.Line(new THREE.BufferGeometry().setFromPoints(shape.getPoints(48).map(p=>new THREE.Vector3(p.x,p.y,.15))),new THREE.LineBasicMaterial({color:colors[kind]||0x79d9ed,transparent:true,opacity:.9}));group.add(border);
+ group.userData.nodeId=node.id;return group;
+}
+function makeUrlPlaque(node){
+ const g=new THREE.Group(),tex=panelTexture("WEBSITE LINK",node.url||"Public website destination","SECTION");
+ const mesh=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.72),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,toneMapped:false}));g.add(mesh);return g;
+}
 function positionFor(node){if(!node.parent)return new THREE.Vector3(0,0,0);const siblings=node.parent.children||[],i=siblings.indexOf(node),a=i/Math.max(1,siblings.length)*Math.PI*2+node.depth*.31;const radius=node.kind==="CATEGORY"?15:node.kind==="SUBCATEGORY"?7:node.kind==="WEBSITE"?4.4:node.kind==="PAGE"?2.7:node.kind==="SECTION"?1.65:1.05;const base=positionFor(node.parent);return base.add(new THREE.Vector3(Math.cos(a)*radius,Math.sin(a)*radius,(i%3-1)*.65))}
-function addNode(node){if(objects.has(node.id))return;const color=colors[node.kind]||0xffffff,p=positionFor(node),size=kindSize[node.kind]||.12;const mesh=new THREE.Mesh(new THREE.SphereGeometry(size,20,16),new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.26,roughness:.35}));mesh.position.copy(p);mesh.userData.nodeId=node.id;rootGroup.add(mesh);const label=makeLabel(node.name,color);label.position.copy(p).add(new THREE.Vector3(0,size+.38,0));rootGroup.add(label);objects.set(node.id,{mesh,label});visible.add(node.id);if(node.parent){const pp=positionFor(node.parent),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([pp,p]),new THREE.LineBasicMaterial({color:0x315675,transparent:true,opacity:.65}));rootGroup.add(line);lines.set(node.id,line)}}
-function reveal(node){if(!node||expanded.has(node.id))return;expanded.add(node.id);(node.children||[]).forEach(addNode);drawCrossLinks();el("#count").textContent=visible.size+" VISIBLE / "+records.size+" MAP NODES"}
+function addNode(node){
+ if(objects.has(node.id))return;
+ const color=colors[node.kind]||0xffffff,p=positionFor(node),size=kindSize[node.kind]||.12;
+ let mesh,label=null;
+ if(["WEBSITE","PAGE","SECTION","PARAGRAPH"].includes(node.kind)){
+  mesh=makeInfoCard(node);mesh.position.copy(p);
+  if(node.kind==="WEBSITE")mesh.scale.setScalar(1.12);
+ }else{
+  mesh=new THREE.Mesh(new THREE.SphereGeometry(size,32,24),new THREE.MeshPhysicalMaterial({color,emissive:color,emissiveIntensity:.32,roughness:.22,metalness:.12,clearcoat:.9,clearcoatRoughness:.16}));
+  mesh.position.copy(p);label=makeLabel(node.name,color);label.position.copy(p).add(new THREE.Vector3(0,size+.38,0));rootGroup.add(label);
+ }
+ mesh.userData.nodeId=node.id;rootGroup.add(mesh);objects.set(node.id,{mesh,label});visible.add(node.id);
+ if(node.parent){const pp=positionFor(node.parent),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([pp,p]),new THREE.LineBasicMaterial({color:0x477da8,transparent:true,opacity:.48}));rootGroup.add(line);lines.set(node.id,line)}
+}
+const urlPlaques=new Set();
+function reveal(node){
+ if(!node||expanded.has(node.id))return;expanded.add(node.id);
+ (node.children||[]).forEach(addNode);
+ if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
+  const plaque=makeUrlPlaque(node),p=positionFor(node);plaque.position.copy(p).add(new THREE.Vector3(0,-1.65,.15));rootGroup.add(plaque);urlPlaques.add(node.id);
+ }
+ drawCrossLinks();el("#count").textContent=visible.size+" VISIBLE / "+records.size+" MAP NODES";
+}
 const exploreDistance={CATEGORY:6.5,SUBCATEGORY:4.3,WEBSITE:3.2,PAGE:2.35,SECTION:1.65};
 let lastAutoExplore=0;
 function autoExplore(now){if(now-lastAutoExplore<140)return;lastAutoExplore=now;let candidate=null,best=Infinity;for(const id of visible){const n=records.get(id);if(!n||!n.children?.length||expanded.has(id))continue;const targetGap=positionFor(n).distanceTo(controls.target);if(targetGap>4.2)continue;const cameraGap=camera.position.distanceTo(positionFor(n));const limit=exploreDistance[n.kind]||0;if(cameraGap<limit&&targetGap<Math.min(4.2,limit*.68)&&cameraGap<best){candidate=n;best=cameraGap}}if(candidate){const p=positionFor(candidate);reveal(candidate);controls.target.copy(p);controls.update();el("#status").textContent="EXPLORING · "+candidate.name.toUpperCase()}}
 function focus(node){if(!node)return;selected=node.id;reveal(node);const p=positionFor(node);controls.target.copy(p);const direction=camera.position.clone().sub(controls.target).normalize();if(direction.lengthSq()<.1)direction.set(0,0,1);camera.position.copy(p.clone().add(direction.multiplyScalar(Math.max(5,7-node.depth*.35))));controls.update();updateDetails(node);el("#details-panel").classList.add("open");el("#details-toggle").setAttribute("aria-expanded","true");highlight()}
 function drawCrossLinks(){for(const n of records.values()){if(!visible.has(n.id)||!n.related)continue;for(const id of n.related){if(!visible.has(id)||!records.has(id))continue;const key=[n.id,id].sort().join("::");if(crossEdges.has(key))continue;const a=positionFor(n),b=positionFor(records.get(id));const curve=new THREE.QuadraticBezierCurve3(a,a.clone().lerp(b,.5).add(new THREE.Vector3(0,2.4,0)),b);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),new THREE.LineDashedMaterial({color:0x527ba8,dashSize:.35,gapSize:.22,transparent:true,opacity:.55}));line.computeLineDistances();rootGroup.add(line);crossEdges.add(key)}}}
-function highlight(){objects.forEach((o,id)=>{const active=id===selected;o.mesh.scale.setScalar(active?1.6:1);o.mesh.material.emissiveIntensity=active?.75:.26})}
+function highlight(){objects.forEach((o,id)=>{const active=id===selected;if(o.mesh.material?.emissiveIntensity!==undefined)o.mesh.material.emissiveIntensity=active?.8:.32;o.mesh.scale.setScalar(active?1.08:1)})}
 function updateDetails(n){const parent=n.parent?'<p class="crumb">IN '+n.parent.name+'</p>':"";const url=n.url?'<p><a style="color:#5bd8ed" target="_blank" rel="noopener" href="'+n.url+'">Open original website/page ↗</a></p>':"";const desc=n.desc||({CATEGORY:"A major region of the public internet.",SUBCATEGORY:"A smaller subject area. Open it to discover websites.",WEBSITE:"A public website. Open it to explore its pages.",PAGE:"A page within this website. Open it to see sections.",SECTION:"A section within a page. Open it to see paragraph-level content.",PARAGRAPH:"A small text fragment. Real captured text and evidence will be shown when indexing is connected."}[n.kind]||"The top level of the map.");el("#detail").innerHTML='<div class="kind">'+n.kind+' · '+n.id+'</div>'+parent+'<h2>'+n.name+'</h2><p>'+desc+'</p>'+url+'<div class="connections"><small>'+(n.children?.length? "OPEN "+n.children.length+" CHILD NODES":"END OF CURRENT SAMPLE BRANCH")+'</small><div id="links"></div></div>';const box=el("#links");(n.children||[]).forEach(child=>{const b=document.createElement("button");b.textContent="↘  "+child.name+"  ·  "+child.kind;b.addEventListener("click",()=>focus(child));box.append(b)});if(n.parent){const b=document.createElement("button");b.textContent="↑  Back to "+n.parent.name;b.addEventListener("click",()=>focus(n.parent));box.append(b)}}
 function renderCategories(){const nav=el("#categories");nav.innerHTML="";(tree.children||[]).forEach(n=>{const b=document.createElement("button");b.className="category"+(n.id===selected?" active":"");b.textContent="◈  "+n.name;b.addEventListener("click",()=>focus(n));nav.append(b)})}
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x010208);camera=new THREE.PerspectiveCamera(60,1,.1,3000);camera.position.set(0,0,15);renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));el("#three").append(renderer.domElement);scene.add(new THREE.AmbientLight(0xaac9ed,1.35));const light=new THREE.PointLight(0x5bd8ed,80,100);light.position.set(4,8,12);scene.add(light);rootGroup=new THREE.Group();scene.add(rootGroup);const stars=new THREE.BufferGeometry(),coords=[];for(let i=0;i<4200;i++){const radius=90+Math.random()*520,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);coords.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta))}stars.setAttribute("position",new THREE.Float32BufferAttribute(coords,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0x8ca9d2,size:.32,transparent:true,opacity:.78,sizeAttenuation:true})));controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.35;controls.maxDistance=220;controls.rotateSpeed=.72;controls.panSpeed=.9;controls.zoomSpeed=1.05;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;new ResizeObserver(()=>{const w=el("#three").clientWidth,h=el("#three").clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(el("#three"));let lastFrame=performance.now();renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;controls.update();autoExplore(now);renderer.render(scene,camera)})}
