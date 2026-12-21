@@ -21,6 +21,20 @@ async function route(request, env) {
     const result = await env.DB.prepare("SELECT COUNT(*) AS nodes FROM nodes").first();
     return json({ ok: true, service: "infomesh-api", database: "connected", nodes: result?.nodes ?? 0, mode: "read-only-foundation" });
   }
+  if (url.pathname === "/api/roots") {
+    const limit = clampInt(url.searchParams.get("limit"), 32, 100);
+    const rows = await env.DB.prepare("SELECT n.id, n.label, n.node_type, n.description, n.canonical_url, EXISTS(SELECT 1 FROM relationships child WHERE child.from_node = n.id AND child.relationship_type = 'contains') AS has_children FROM nodes n WHERE n.node_type = 'CATEGORY' AND NOT EXISTS(SELECT 1 FROM relationships parent WHERE parent.to_node = n.id AND parent.relationship_type = 'contains') ORDER BY n.label COLLATE NOCASE LIMIT ?").bind(limit + 1).all();
+    const all = rows.results ?? [];
+    return json({ children: all.slice(0, limit), count: Math.min(all.length, limit), limit, has_more: all.length > limit });
+  }
+  if (url.pathname === "/api/children") {
+    const parentId = cleanText(url.searchParams.get("parent_id"), 200);
+    if (!parentId) return json({ error: "parent_id_required" }, 400);
+    const limit = clampInt(url.searchParams.get("limit"), 32, 100);
+    const rows = await env.DB.prepare("SELECT n.id, n.label, n.node_type, n.description, n.canonical_url, EXISTS(SELECT 1 FROM relationships child WHERE child.from_node = n.id AND child.relationship_type = 'contains') AS has_children FROM relationships r JOIN nodes n ON n.id = r.to_node WHERE r.from_node = ? AND r.relationship_type = 'contains' ORDER BY n.label COLLATE NOCASE LIMIT ?").bind(parentId, limit + 1).all();
+    const all = rows.results ?? [];
+    return json({ parent_id: parentId, children: all.slice(0, limit), count: Math.min(all.length, limit), limit, has_more: all.length > limit });
+  }
   if (url.pathname === "/api/graph") {
     const limit = clampInt(url.searchParams.get("limit"), 150);
     const rows = await env.DB.prepare("SELECT id, label, node_type, description, canonical_url, updated_at FROM nodes ORDER BY label COLLATE NOCASE LIMIT ?").bind(limit).all();
