@@ -285,7 +285,10 @@ for (const row of catalogueRows.split("\n")) {
 }
 for (const [category,subs] of generatedCategories) {
  const id="catalog-"+category.toLowerCase().replaceAll(" ","-").replaceAll("&","and");
- tree.children.push({id,name:category,kind:"CATEGORY",children:[...subs].map(([name,sites],i)=>({id:id+"-sub-"+i,name,kind:"SUBCATEGORY",children:sites}))});
+ const existing=tree.children.find(node=>node.kind==="CATEGORY"&&node.name===category);
+ const additions=[...subs].map(([name,sites],i)=>({id:id+"-sub-"+i,name,kind:"SUBCATEGORY",children:sites}));
+ if(existing) existing.children.push(...additions);
+ else tree.children.push({id,name:category,kind:"CATEGORY",children:additions});
 }
 
 const colors={ROOT:0xffffff,CATEGORY:0x5bd8ed,SUBCATEGORY:0x6595ff,WEBSITE:0xa58cff,PAGE:0x6ee7ad,SECTION:0xf3c76a,PARAGRAPH:0xf29b70};
