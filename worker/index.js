@@ -1,6 +1,8 @@
 const JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 const MAX_LIMIT = 100;
 const USER_AGENT = "INFOMESHBot/0.1 (+https://popcornparty.github.io/infomesh/; public-indexing; contact via project repository)";
+let commonCrawlEndpointCache = "";
+let commonCrawlEndpointFetchedAt = 0;
 function json(data, status = 200) { return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS }); }
 function clampInt(value, fallback, max = MAX_LIMIT) { const n = Number.parseInt(value, 10); return Number.isFinite(n) && n > 0 ? Math.min(n, max) : fallback; }
 function cleanText(value, max = 300) { return typeof value === "string" ? value.trim().slice(0, max) : ""; }
@@ -176,10 +178,14 @@ async function homepageUrls(origin,robots) {
 }
 async function commonCrawlUrls(origin,robots) {
   try{
-    const catalog=await fetchText("https://index.commoncrawl.org/collinfo.json",262144,"application/json");
-    if(!catalog.ok)return [];
-    const collections=JSON.parse(catalog.text);
-    const endpoint=collections.find(x=>typeof x["cdx-api"]==="string")?.["cdx-api"];
+    if(!commonCrawlEndpointCache||Date.now()-commonCrawlEndpointFetchedAt>3600000){
+      const catalog=await fetchText("https://index.commoncrawl.org/collinfo.json",262144,"application/json");
+      if(!catalog.ok)return [];
+      const collections=JSON.parse(catalog.text);
+      commonCrawlEndpointCache=collections.find(x=>typeof x["cdx-api"]==="string")?.["cdx-api"]||"";
+      commonCrawlEndpointFetchedAt=Date.now();
+    }
+    const endpoint=commonCrawlEndpointCache;
     if(!endpoint)return [];
     const query=new URL(endpoint);
     query.searchParams.set("url",new URL(origin).hostname+"/*");
@@ -194,9 +200,8 @@ async function commonCrawlUrls(origin,robots) {
   }catch{return [];}
 }
 async function discoverWebsiteUrls(origin,robots) {
-  const sitemap=await sitemapUrls(origin,robots);
+  const [sitemap,homepage]=await Promise.all([sitemapUrls(origin,robots),homepageUrls(origin,robots)]);
   if(sitemap.length>=24)return sitemap.slice(0,24);
-  const homepage=await homepageUrls(origin,robots);
   const merged=[...new Set([...sitemap,...homepage])].slice(0,24);
   if(merged.length>=24)return merged;
   const archive=await commonCrawlUrls(origin,robots);
