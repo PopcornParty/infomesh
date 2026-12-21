@@ -9,7 +9,7 @@ function cors(request, response) {
   headers.set("access-control-allow-methods", "GET, OPTIONS");
   headers.set("access-control-allow-headers", "content-type");
   headers.set("vary", "Origin");
-  if (origin && /^https:\/\/(?:popcornparty\.github\.io|infomesh\.[a-z0-9.-]+)$/.test(origin)) headers.set("access-control-allow-origin", origin);
+  if (origin && /^https:\/\/(?:popcornparty\.github\.io|[a-z0-9.-]+\.workers\.dev)$/.test(origin)) headers.set("access-control-allow-origin", origin);
   return new Response(response.body, { status: response.status, headers });
 }
 async function route(request, env) {
