@@ -258,7 +258,14 @@ function makeIconOrb(node){
  group.add(new THREE.Mesh(new THREE.SphereGeometry(radius,24,18),new THREE.MeshStandardMaterial({color:0x101c36,metalness:.42,roughness:.24,emissive:accent,emissiveIntensity:.32})));
  group.add(new THREE.Mesh(new THREE.SphereGeometry(radius*1.22,20,14),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.09,side:THREE.BackSide,depthWrite:false})));
  const canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
- const ctx=canvas.getContext("2d");drawIcon(ctx,node,128,128,150,"#"+accent.toString(16).padStart(6,"0"));
+ const ctx=canvas.getContext("2d");
+ if(node.kind==="WEBSITE"){
+  const initials=(node.name||"W").split(/\\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase();
+  const grad=ctx.createLinearGradient(28,28,228,228);grad.addColorStop(0,"#"+accent.toString(16).padStart(6,"0"));grad.addColorStop(1,"#172846");
+  ctx.fillStyle=grad;ctx.beginPath();ctx.arc(128,128,104,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.72)";ctx.lineWidth=5;ctx.stroke();
+  ctx.fillStyle="#ffffff";ctx.font="800 88px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(initials,128,132);
+ }else drawIcon(ctx,node,128,128,150,"#"+accent.toString(16).padStart(6,"0"));
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
  const icon=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
  icon.scale.set(radius*1.45,radius*1.45,1);icon.position.z=radius*.82;group.add(icon);
