@@ -125,6 +125,11 @@ if(!apiBase){
   }
  }
 }
+function stripUnindexedWebsitePages(node){
+ if(node.kind==="WEBSITE"){node.children=[];return}
+ (node.children||[]).forEach(stripUnindexedWebsitePages);
+}
+if(!apiBase)tree.children.forEach(stripUnindexedWebsitePages);
 
 const colors={ROOT:0xffffff,CATEGORY:0x5bd8ed,SUBCATEGORY:0x6595ff,WEBSITE:0xa58cff,PAGE:0x6ee7ad,SECTION:0xf3c76a,PARAGRAPH:0xf29b70};
 const el=s=>document.querySelector(s);
@@ -327,6 +332,7 @@ async function setActive(node){
    const plaque=makeUrlPlaque(node);rootGroup.add(plaque);urlPlaques.set(node.id,plaque);
   }
   el("#count").textContent=objects.size+" ACTIVE PANELS · "+children.length+" IN THIS LAYER";
+  if(!apiBase&&node.kind==="WEBSITE"&&!children.length)el("#status").textContent="WEBSITE ADDRESS READY · LIVE PAGE INDEX NOT CONNECTED";
   if(apiBase&&node.has_more)el("#status").textContent="MORE RESULTS AVAILABLE · ZOOM INTO A TOPIC";
  }catch(error){
   console.error("INFOMESH layer load failed",error);
