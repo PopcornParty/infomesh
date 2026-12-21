@@ -309,7 +309,7 @@ function disposeObject(id){
  const plaque=urlPlaques.get(id);if(plaque){rootGroup.remove(plaque);plaque.geometry.dispose();plaque.material.map?.dispose();plaque.material.dispose();urlPlaques.delete(id)}
 }
 let loadingBranch=false;
-async async function fetchLayer(node,offset=0){
+async function fetchLayer(node,offset=0){
  const endpoint=node.kind==="ROOT"?"/api/roots?limit=32&offset="+offset:"/api/children?parent_id="+encodeURIComponent(node.id)+"&limit=32&offset="+offset;
  const response=await fetch(apiBase+endpoint,{headers:{accept:"application/json"}});
  if(!response.ok)throw new Error("Layer request failed ("+response.status+")");
