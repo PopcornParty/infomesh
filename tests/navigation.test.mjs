@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { galaxyPosition, childOffset, isZoomReady, LAYER_DEPTH, ENTER_DISTANCE } from "../navigation.js";
 
-test("50 navigation regression checks: distant galaxy destinations stay valid and spread out", () => {
+test("50 navigation regression checks: category regions stay compact, separate and valid", () => {
   for (let i = 0; i < 25; i++) {
     const p = galaxyPosition(i);
-    assert.ok(p.length === 3 && p.every(Number.isFinite) && Math.hypot(p[0], p[2]) >= 180);
+    assert.ok(p.length === 3 && p.every(Number.isFinite) && Math.hypot(p[0], p[2]) >= 34 && Math.hypot(p[0], p[2]) <= 75);
   }
 });
 
