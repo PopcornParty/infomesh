@@ -501,7 +501,9 @@ async function setActive(node){
   path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(n=>addNode(n,1));
   children.forEach(child=>addNode(child,1));
   previews.forEach(preview=>addNode(preview,.24));
-  activeNode=node;expanded.clear();expanded.add(node.id);
+  activeNode=node;
+  node._enteredAtDistance=controls.getDistance();
+  expanded.clear();expanded.add(node.id);
   if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
    const plaque=makeUrlPlaque(node);rootGroup.add(plaque);urlPlaques.set(node.id,plaque);
   }
@@ -540,7 +542,10 @@ function autoExplore(now){
  const loadedPages=Math.floor((activeNode.nextOffset||0)/32);
  const moreThreshold=moreBase/Math.pow(1.55,loadedPages);
  if(activeNode.has_more&&moreThreshold>0&&controls.getDistance()<moreThreshold)void fetchMoreChildren(activeNode);
- if(activeNode!==tree&&focusedOnActive&&controls.getDistance()>exitDistance[activeNode.kind]){
+ const enteredAt=activeNode._enteredAtDistance??(activeNode.kind==="ROOT"?118:Infinity);
+ // Entering a layer does not reset camera zoom. Only return to its parent
+ // after the user deliberately zooms back out past the distance they entered at.
+ if(activeNode!==tree&&focusedOnActive&&controls.getDistance()>Math.max(exitDistance[activeNode.kind]||0,enteredAt*1.42)){
   const parent=activeNode.parent;
   if(parent){
    void setActive(parent).then(()=>{
@@ -656,6 +661,7 @@ async function start(){
   }
   init();
   await setActive(tree);
+  tree._enteredAtDistance=controls.getDistance();
   if(!apiBase)el("#status").textContent="10,000 WEBSITES · ZOOM INTO A REGION";
  }catch(error){
   console.error("INFOMESH startup failed",error);
