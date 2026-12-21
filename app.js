@@ -309,16 +309,33 @@ function disposeObject(id){
  const plaque=urlPlaques.get(id);if(plaque){rootGroup.remove(plaque);plaque.geometry.dispose();plaque.material.map?.dispose();plaque.material.dispose();urlPlaques.delete(id)}
 }
 let loadingBranch=false;
-async function fetchLayer(node){
- const endpoint=node.kind==="ROOT"?"/api/roots":"/api/children?parent_id="+encodeURIComponent(node.id)+"&limit=32";
+async async function fetchLayer(node,offset=0){
+ const endpoint=node.kind==="ROOT"?"/api/roots?limit=32&offset="+offset:"/api/children?parent_id="+encodeURIComponent(node.id)+"&limit=32&offset="+offset;
  const response=await fetch(apiBase+endpoint,{headers:{accept:"application/json"}});
  if(!response.ok)throw new Error("Layer request failed ("+response.status+")");
  const data=await response.json();node.has_more=Boolean(data.has_more);
+ node.nextOffset=Number.isFinite(data.next_offset)?data.next_offset:offset+(data.children||[]).length;
  return (data.children||[]).map(row=>({
   id:row.id,name:row.label,kind:String(row.node_type||"").toUpperCase(),
   url:row.canonical_url||"",desc:row.description||"",children:[],
   has_children:Boolean(row.has_children),apiLoaded:false
  }));
+}
+async function fetchMoreChildren(node){
+ if(!apiBase||!node.has_more||node.loadingMore)return;
+ node.loadingMore=true;
+ try{
+  const more=await fetchLayer(node,node.nextOffset??(node.children||[]).length);
+  const known=new Set((node.children||[]).map(child=>child.id));
+  const fresh=more.filter(child=>!known.has(child.id));
+  node.children=node.children||[];node.children.push(...fresh);
+  if(activeNode===node){
+   fresh.forEach(child=>{registerNode(child,node);addNode(child,1)});
+   el("#count").textContent=objects.size+" ACTIVE PANELS · "+node.children.length+" IN THIS LAYER";
+   if(fresh.length)el("#status").textContent="NEW REGION DISCOVERED · "+fresh.length+" MORE NODES";
+  }
+ }catch(error){el("#status").textContent="MORE REGIONS COULD NOT LOAD · "+(error?.message||"RETRY BY ZOOMING")}
+ finally{node.loadingMore=false}
 }
 async function setActive(node){
  if(loadingBranch)return;
@@ -376,6 +393,10 @@ const enterDistance={CATEGORY:8.8,SUBCATEGORY:5.9,WEBSITE:4.3,PAGE:3.1,SECTION:2
 const exitDistance={CATEGORY:14,SUBCATEGORY:9.5,WEBSITE:7, PAGE:5,SECTION:3.6};
 function autoExplore(now){
  if(loadingBranch||now-lastAutoExplore<110)return;lastAutoExplore=now;
+ const moreBase={ROOT:30,CATEGORY:12,SUBCATEGORY:7,WEBSITE:4.5,PAGE:3.2,SECTION:2.3}[activeNode.kind]||0;
+ const loadedPages=Math.floor((activeNode.nextOffset||0)/32);
+ const moreThreshold=moreBase/Math.pow(1.55,loadedPages);
+ if(activeNode.has_more&&moreThreshold>0&&controls.getDistance()<moreThreshold)void fetchMoreChildren(activeNode);
  if(activeNode!==tree&&controls.getDistance()>exitDistance[activeNode.kind]){
   const parent=activeNode.parent;
   if(parent){
