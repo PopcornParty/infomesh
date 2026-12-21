@@ -17,4 +17,14 @@ jobs:
           node-version: 22
       - run: npm test
       - name: Validate SQLite migration
-        run: python3 -c "import sqlite3,pathlib; db=sqlite3.connect(':memory:'); db.executescript(pathlib.Path('migrations/0001_initial.sql').read_text()); tables={r[0] for r in db.execute(\"SELECT name FROM sqlite_master WHERE type='table'\")}; required={'sources','nodes','page_captures','page_sections','relationships','crawl_queue','schema_migrations'}; assert required <= tables, f'Missing tables: {required-tables}'; print('SQLite migration OK:', ', '.join(sorted(required)))"
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          import sqlite3
+          db = sqlite3.connect(":memory:")
+          db.executescript(pathlib.Path("migrations/0001_initial.sql").read_text())
+          tables = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+          required = {"sources", "nodes", "page_captures", "page_sections", "relationships", "crawl_queue", "schema_migrations"}
+          assert required <= tables, f"Missing tables: {required - tables}"
+          print("SQLite migration OK:", ", ".join(sorted(required)))
+          PY
