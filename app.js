@@ -147,6 +147,11 @@ function start(){
  init();
  renderCategories();
  reveal(tree);
+ // Expand the first two catalogue levels on launch so all seeded websites are visible immediately.
+ for (const category of (tree.children||[])) {
+  reveal(category);
+  for (const subcategory of (category.children||[])) reveal(subcategory);
+ }
  focus(tree);
  // Show the category navigation immediately so the first screen is not an empty void.
  el("#sidebar").classList.add("open");
