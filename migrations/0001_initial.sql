@@ -63,6 +63,8 @@ CREATE TABLE IF NOT EXISTS relationships (
 CREATE INDEX IF NOT EXISTS idx_relationships_from ON relationships(from_node);
 CREATE INDEX IF NOT EXISTS idx_relationships_to ON relationships(to_node);
 CREATE INDEX IF NOT EXISTS idx_relationships_source ON relationships(source_id);
+CREATE INDEX IF NOT EXISTS idx_relationships_parent_type ON relationships(from_node, relationship_type, to_node);
+CREATE INDEX IF NOT EXISTS idx_relationships_child_type ON relationships(to_node, relationship_type, from_node);
 
 CREATE TABLE IF NOT EXISTS crawl_queue (
   id TEXT PRIMARY KEY,
