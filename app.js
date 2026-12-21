@@ -136,6 +136,71 @@ function stripUnindexedWebsitePages(node){
 }
 if(!apiBase)tree.children.forEach(stripUnindexedWebsitePages);
 
+function classifyDomain(domain){
+ const d=domain.toLowerCase().replace(/^www\\./,"");
+ const rules=[
+  ["Technology & Computing","Cloud, hosting & infrastructure",/cloud|cdn|host|server|domain|dns|aws|azure|digitalocean|akamai|fastly|vercel|netlify|heroku|oraclecloud/],
+  ["Technology & Computing","Software, devices & platforms",/microsoft|google|apple|adobe|oracle|ibm|intel|nvidia|amd|samsung|android|windows|linux|mozilla|opera|browser|software|download|driver|github|gitlab|stackoverflow|python|java|npm|docker|kubernetes/],
+  ["Technology & Computing","AI, data & research tools",/openai|ai\\b|huggingface|kaggle|pytorch|tensorflow|machinelearning|artificial|data|analytics|research/],
+  ["Communication & Communities","Social networks & messaging",/facebook|instagram|tiktok|twitter|x\\.com|reddit|discord|telegram|whatsapp|messenger|pinterest|linkedin|tumblr|snapchat|wechat|vk\\.com/],
+  ["Communication & Communities","Forums, blogs & communities",/forum|community|blog|medium|substack|quora|stackexchange|discourse|wordpress|blogger/],
+  ["News & Media","News & journalism",/news|bbc|cnn|reuters|guardian|nytimes|washingtonpost|aljazeera|npr|foxnews|cbsnews|nbcnews|apnews|dw\\.com/],
+  ["Business & Economy","Shopping & marketplaces",/amazon|ebay|walmart|target|etsy|shop|store|market|retail|commerce|aliexpress|alibaba|rakuten|temu|bestbuy/],
+  ["Business & Economy","Finance & payments",/bank|finance|financial|paypal|stripe|visa|mastercard|americanexpress|wise\\.com|revolut|accounting|tax|invest|stock|trading/],
+  ["Business & Economy","Business services",/salesforce|hubspot|zendesk|workday|indeed|glassdoor|adp\\.com|business|company|consult|crm/],
+  ["Education & Learning","Schools & universities",/\\.edu$|university|college|school|academy|institute|campus|mit\\.edu|harvard|ox\\.ac|cam\\.ac/],
+  ["Education & Learning","Courses & study resources",/coursera|edx|udemy|khanacademy|learning|learn|course|study|exam|quiz|tutor|openstax|futurelearn/],
+  ["Science & Nature","Space & astronomy",/nasa|space|esa\\.int|astronomy|planet|observatory|spacex/],
+  ["Science & Nature","Research & scientific knowledge",/science|nature\\.com|scientific|research|arxiv|pubmed|genome|biology|physics|chemistry|lab\\./],
+  ["Health & Medicine","Health information & services",/health|medical|medicine|hospital|clinic|doctor|pharmacy|nhs|who\\.int|mayoclinic|webmd/],
+  ["Government & Society","Government & public services",/\\.gov$|\\.gov\\.|government|parliament|council|municipal|cityhall|europa|un\\.org|unicef|unesco/],
+  ["Geography & Environment","Maps, weather & climate",/weather|climate|map|maps|earth|geograph|metoffice|noaa|openstreetmap/],
+  ["Geography & Environment","Nature & conservation",/wildlife|nature|environment|conservation|forest|ocean|greenpeace|wwf|unep|ipcc/],
+  ["History & Culture","Museums, arts & heritage",/museum|gallery|art|culture|history|heritage|archive|library|smithsonian|louvre/],
+  ["Arts & Entertainment","Video, film & streaming",/youtube|netflix|disney|primevideo|hulu|imdb|twitch|vimeo|movie|film|tv\\./],
+  ["Arts & Entertainment","Music & creative platforms",/spotify|soundcloud|music|bandcamp|deezer|tidal|applemusic|behance|dribbble/],
+  ["Gaming","Games & gaming platforms",/steam|epicgames|roblox|minecraft|game|gaming|ign\\.|gamespot|itch\\.io|playstation|xbox|nintendo/],
+  ["Sport & Recreation","Sport & competitions",/sport|football|soccer|fifa|uefa|nba|nfl|cricket|tennis|rugby|formula1|olympic|espn/],
+  ["Food & Agriculture","Food, recipes & farming",/food|recipe|cook|kitchen|restaurant|grocery|farm|agri|fao\\.|allrecipes|foodnetwork/],
+  ["Law & Rights","Law, courts & legal reference",/law|legal|court|justice|legislation|rights|lawyer|attorney|judiciary/],
+  ["Travel & Transport","Travel, maps & accommodation",/travel|booking|hotel|airline|flight|rail|train|uber|lyft|airbnb|expedia|tripadvisor|kayak|transport/],
+  ["Reference & Knowledge","Reference & encyclopedias",/wikipedia|britannica|dictionary|encyclopedia|wikidata|wikimedia|merriam|reference/]
+ ];
+ for(const [category,subcategory,pattern] of rules)if(pattern.test(d))return [category,subcategory];
+ const tld=d.split(".").pop();
+ if(["uk","us","ca","au","nz","de","fr","es","it","nl","jp","in","br","za"].includes(tld))return ["General Web","Regional & country websites"];
+ if(tld==="org")return ["Government & Society","Organisations & non-profits"];
+ return ["General Web","Other public websites"];
+}
+async function loadDomainCatalogue(){
+ const response=await fetch("./data/websites-10k.txt",{cache:"force-cache"});
+ if(!response.ok)throw new Error("10,000-site catalogue could not load ("+response.status+")");
+ const domains=(await response.text()).split(/\\r?\\n/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const categories=new Map();
+ for(const domain of domains){
+  const [categoryName,subName]=classifyDomain(domain);
+  if(!categories.has(categoryName))categories.set(categoryName,new Map());
+  const subs=categories.get(categoryName);
+  if(!subs.has(subName))subs.set(subName,[]);
+  const id="domain-"+domain.replace(/[^a-z0-9]+/g,"-");
+  const label=domain.replace(/^www\\./,"");
+  subs.get(subName).push([categoryName,subName,id,label,"https://"+domain+"/"].join("|"));
+ }
+ for(const [categoryName,subs] of categories){
+  const categoryId="auto-"+categoryName.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+  let category=tree.children.find(n=>n.kind==="CATEGORY"&&n.name===categoryName);
+  if(!category){category={id:categoryId,name:categoryName,kind:"CATEGORY",children:[]};tree.children.push(category)}
+  for(const [subName,rows] of subs){
+   let sub=category.children.find(n=>n.kind==="SUBCATEGORY"&&n.name===subName);
+   if(!sub){sub={id:categoryId+"-"+subName.toLowerCase().replace(/[^a-z0-9]+/g,"-"),name:subName,kind:"SUBCATEGORY",children:[]};category.children.push(sub)}
+   sub._siteRows=[...(sub._siteRows||[]),...rows];
+   sub.has_children=true;
+  }
+ }
+ return domains.length;
+}
+
+
 const colors={ROOT:0xffffff,CATEGORY:0x5bd8ed,SUBCATEGORY:0x6595ff,WEBSITE:0xa58cff,PAGE:0x6ee7ad,SECTION:0xf3c76a,PARAGRAPH:0xf29b70};
 const el=s=>document.querySelector(s);
 let scene,camera,renderer,controls,ray,mouse,rootGroup,selected="internet";
@@ -334,10 +399,16 @@ async function fetchLayer(node,offset=0){
  }));
 }
 async function fetchMoreChildren(node){
- if(!apiBase||!node.has_more||node.loadingMore)return;
+ if(!node.has_more||node.loadingMore)return;
  node.loadingMore=true;
  try{
-  const more=await fetchLayer(node,node.nextOffset??(node.children||[]).length);
+  let more;
+  if(apiBase)more=await fetchLayer(node,node.nextOffset??(node.children||[]).length);
+  else{
+   const offset=node.nextOffset??(node.children||[]).length,rows=(node._siteRows||[]).slice(offset,offset+32);
+   more=rows.map((row,index)=>{const [, ,id,name,url]=row.split("|");return {id,name,kind:"WEBSITE",url,children:[],_slotIndex:offset+index,_slotCount:node._siteRows.length}});
+   node.nextOffset=offset+rows.length;node.has_more=node.nextOffset<node._siteRows.length;
+  }
   const known=new Set((node.children||[]).map(child=>child.id));
   const fresh=more.filter(child=>!known.has(child.id));
   node.children=node.children||[];node.children.push(...fresh);
@@ -359,10 +430,12 @@ async function setActive(node){
   }else if(!apiBase&&node._siteRows&&!node._sitesLoaded){
    const rows=node._siteRows;
    node.children=node.children||[];
-   rows.forEach((row,index)=>{
+   const known=new Set(node.children.map(child=>child.id));
+   rows.slice(0,32).forEach((row,index)=>{
     const [, ,id,name,url]=row.split("|");
-    node.children.push({id,name,kind:"WEBSITE",url,children:[],_slotIndex:index,_slotCount:rows.length});
+    if(!known.has(id))node.children.push({id,name,kind:"WEBSITE",url,children:[],_slotIndex:index,_slotCount:rows.length});
    });
+   node.nextOffset=Math.min(32,rows.length);node.has_more=node.nextOffset<rows.length;
    node._sitesLoaded=true;
   }
   const path=[];for(let p=node;p;p=p.parent)path.unshift(p);
@@ -533,9 +606,14 @@ function init(){
 function search(){const q=el("#search").value.trim().toLowerCase(),panel=el("#search-results");if(!q){panel.hidden=true;return}const matches=[...records.values()].filter(x=>(x.name+" "+x.kind+" "+(x.desc||"")).toLowerCase().includes(q)).slice(0,10);panel.innerHTML="";panel.hidden=false;if(!matches.length){panel.innerHTML="<p class=\"empty-result\">No match in the current seed map. Live indexing is the next stage.</p>";return}for(const n of matches){const b=document.createElement("button");b.className="search-result";b.innerHTML="<span>"+n.name+"</span><small>"+n.kind+"</small>";b.addEventListener("click",()=>{let p=n.parent;while(p){reveal(p);p=p.parent}focus(n);panel.hidden=true;el("#search").blur()});panel.append(b)}}
 async function start(){
  try{
+  if(!apiBase){
+   el("#status").textContent="LOADING 10,000 PUBLIC WEB DOMAINS · CLASSIFYING TOPICS";
+   const count=await loadDomainCatalogue();
+   el("#status").textContent=count.toLocaleString()+" WEBSITES MAPPED · ZOOM INTO A REGION";
+  }
   init();
   await setActive(tree);
-  if(!apiBase)el("#status").textContent="INTERNET GALAXY · ZOOM INTO A REGION";
+  if(!apiBase)el("#status").textContent="10,000 WEBSITES · ZOOM INTO A REGION";
  }catch(error){
   console.error("INFOMESH startup failed",error);
   const status=el("#status");if(status)status.textContent="3D MAP COULD NOT START · "+(error?.message||"RELOAD TO RETRY");
