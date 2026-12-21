@@ -25,7 +25,7 @@ Deploy `worker/index.js` as a Cloudflare Worker named `infomesh-api` and bind th
 
 The API is intentionally read-only in this foundation:
 - `GET /api/health` — service and database status.
-- `GET /api/graph?limit=150` — graph nodes and relationships.
+- `GET /api/roots?limit=32` — top-level categories only.\n- `GET /api/children?parent_id=<id>&limit=32` — direct children of one category, topic, website or page; does not fetch sibling branches.\n- `GET /api/graph?limit=150` — diagnostic graph snapshot (not used by the zoom renderer).
 - `GET /api/search?q=term` — basic indexed text search.
 
 No public crawl or write endpoint is enabled yet. This avoids exposing an unauthenticated URL-ingestion service before rate limits, robots checks, abuse controls and crawl policies are in place.
@@ -34,7 +34,7 @@ No public crawl or write endpoint is enabled yet. This avoids exposing an unauth
 
 Set `window.INFOMESH_API_BASE` in `config.js` to the deployed Worker origin, for example `https://infomesh-api.<your-account>.workers.dev`. Leave it blank to keep the sample graph active.
 
-The client falls back to its sample graph if the API is not configured or unavailable.
+When the API base is blank, the client uses the bundled demonstration graph. When configured, it requests only the current node's direct children as the user zooms in. Each layer is capped and the visual renderer disposes the previous branch when zooming out.
 
 ## Cost and safety
 
