@@ -179,12 +179,12 @@ function addNode(node){
  mesh.userData.nodeId=node.id;rootGroup.add(mesh);
  objects.set(node.id,{mesh,label:null});visible.add(node.id);
 }
-const urlPlaques=new Set();
+const urlPlaques=new Map();
 function reveal(node){
  if(!node||expanded.has(node.id))return;expanded.add(node.id);
  (node.children||[]).forEach(addNode);
  if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
-  const plaque=makeUrlPlaque(node),p=positionFor(node);plaque.position.copy(p).add(new THREE.Vector3(0,-1.65,.15));rootGroup.add(plaque);urlPlaques.add(node.id);
+  const plaque=makeUrlPlaque(node),p=positionFor(node);plaque.position.copy(p).add(new THREE.Vector3(0,-1.65,.15));rootGroup.add(plaque);urlPlaques.set(node.id,plaque);
  }
  el("#count").textContent=visible.size+" VISIBLE / "+records.size+" MAP NODES";
 }
@@ -199,6 +199,7 @@ function refreshLOD(){
    p=p.parent;
   }
   o.mesh.visible=show;
+  const plaque=urlPlaques.get(id);if(plaque)plaque.visible=show;
  }
 }
 function autoExplore(now){
