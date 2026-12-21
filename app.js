@@ -462,7 +462,13 @@ async function setActive(node){
   const path=[];for(let p=node;p;p=p.parent)path.unshift(p);
   for(let i=0;i<path.length;i++)registerNode(path[i],i?path[i-1]:null);
   const rootCategories=tree.children||[];
-  rootCategories.forEach(category=>registerNode(category,tree));
+  rootCategories.forEach(category=>{
+   registerNode(category,tree);
+   // Face each region toward the viewer's approach vector so off-axis panels do not disappear edge-on.
+   const direction=positionFor(category).clone().sub(camera.position);
+   if(direction.lengthSq()<1e-8)direction.set(0,0,-1);
+   category._navForward=direction.normalize();
+  });
   const keep=new Set(rootCategories.map(category=>category.id));
   path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(n=>keep.add(n.id));
   const children=node.children||[];
@@ -514,7 +520,11 @@ function addNode(node,lodScale=1){
  }
  const p=positionFor(node),mesh=makeInfoCard(node);
  mesh.scale.setScalar(lodScale);
- mesh.position.copy(p);mesh.userData.nodeId=node.id;rootGroup.add(mesh);
+ mesh.position.copy(p);
+ // Keep floating panels broadside to the direction of travel, not edge-on.
+ const forward=node._navForward?.clone()||p.clone().sub(camera.position).normalize();
+ if(forward.lengthSq()>1e-8)mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),forward.normalize().negate());
+ mesh.userData.nodeId=node.id;rootGroup.add(mesh);
  objects.set(node.id,{mesh,label:null});visible.add(node.id);
 }
 const urlPlaques=new Map();
