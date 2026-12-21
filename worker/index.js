@@ -311,9 +311,10 @@ async function route(request,env) {
   }
   if(url.pathname==="/api/roots"){
     const limit=clampInt(url.searchParams.get("limit"),32,100);
-    const rows=await env.DB.prepare("SELECT n.id,n.label,n.node_type,n.description,n.canonical_url,EXISTS(SELECT 1 FROM relationships child WHERE child.from_node=n.id AND child.relationship_type='contains') AS has_children FROM nodes n WHERE n.node_type='CATEGORY' AND NOT EXISTS(SELECT 1 FROM relationships parent WHERE parent.to_node=n.id AND parent.relationship_type='contains') ORDER BY n.label COLLATE NOCASE LIMIT ?").bind(limit+1).all();
-    const all=rows.results??[];
-    return json({children:all.slice(0,limit),count:Math.min(all.length,limit),limit,has_more:all.length>limit});
+    const offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
+    const rows=await env.DB.prepare("SELECT n.id,n.label,n.node_type,n.description,n.canonical_url,EXISTS(SELECT 1 FROM relationships child WHERE child.from_node=n.id AND child.relationship_type='contains') AS has_children FROM nodes n WHERE n.node_type='CATEGORY' AND NOT EXISTS(SELECT 1 FROM relationships parent WHERE parent.to_node=n.id AND parent.relationship_type='contains') ORDER BY n.label COLLATE NOCASE LIMIT ? OFFSET ?").bind(limit+1,offset).all();
+    const all=rows.results??[],children=all.slice(0,limit),hasMore=all.length>limit;
+    return json({children,count:children.length,limit,offset,next_offset:hasMore?offset+children.length:null,has_more:hasMore});
   }
   if(url.pathname==="/api/children"){
     const parentId=cleanText(url.searchParams.get("parent_id"),200);
@@ -323,9 +324,10 @@ async function route(request,env) {
     if(parent.node_type==="WEBSITE")await ensureWebsitePages(env,parent);
     if(parent.node_type==="PAGE")await ensurePageBreakdown(env,parent);
     const limit=clampInt(url.searchParams.get("limit"),32,100);
-    const rows=await env.DB.prepare("SELECT n.id,n.label,n.node_type,n.description,n.canonical_url,EXISTS(SELECT 1 FROM relationships child WHERE child.from_node=n.id AND child.relationship_type='contains') AS has_children FROM relationships r JOIN nodes n ON n.id=r.to_node WHERE r.from_node=? AND r.relationship_type='contains' ORDER BY n.label COLLATE NOCASE LIMIT ?").bind(parentId,limit+1).all();
-    const all=rows.results??[];
-    return json({parent_id:parentId,children:all.slice(0,limit),count:Math.min(all.length,limit),limit,has_more:all.length>limit});
+    const offset=Math.max(0,Math.min(100000,Number.parseInt(url.searchParams.get("offset")||"0",10)||0));
+    const rows=await env.DB.prepare("SELECT n.id,n.label,n.node_type,n.description,n.canonical_url,EXISTS(SELECT 1 FROM relationships child WHERE child.from_node=n.id AND child.relationship_type='contains') AS has_children FROM relationships r JOIN nodes n ON n.id=r.to_node WHERE r.from_node=? AND r.relationship_type='contains' ORDER BY n.label COLLATE NOCASE LIMIT ? OFFSET ?").bind(parentId,limit+1,offset).all();
+    const all=rows.results??[],children=all.slice(0,limit),hasMore=all.length>limit;
+    return json({parent_id:parentId,children,count:children.length,limit,offset,next_offset:hasMore?offset+children.length:null,has_more:hasMore});
   }
   if(url.pathname==="/api/graph"){
     const limit=clampInt(url.searchParams.get("limit"),150);
