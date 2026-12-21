@@ -102,18 +102,14 @@ makeBranch("law","Law & Rights",[
 
 /* Generated catalogue: each website follows one reusable template. */
 const catalogueRows = "Technology & Computing|Developer platforms|github|GitHub|https://github.com/\nTechnology & Computing|Developer platforms|gitlab|GitLab|https://about.gitlab.com/\nTechnology & Computing|Developer platforms|stackoverflow|Stack Overflow|https://stackoverflow.com/\nTechnology & Computing|Developer platforms|codepen|CodePen|https://codepen.io/\nTechnology & Computing|Developer platforms|replit|Replit|https://replit.com/\nTechnology & Computing|Developer platforms|vercel|Vercel|https://vercel.com/\nTechnology & Computing|Developer platforms|cloudflare|Cloudflare|https://www.cloudflare.com/\nTechnology & Computing|Software & devices|microsoft|Microsoft|https://www.microsoft.com/\nTechnology & Computing|Software & devices|apple|Apple|https://www.apple.com/\nTechnology & Computing|Software & devices|google|Google|https://www.google.com/\nTechnology & Computing|Software & devices|mozilla|Mozilla|https://www.mozilla.org/\nTechnology & Computing|Software & devices|linux|Linux|https://www.linux.org/\nTechnology & Computing|Software & devices|android|Android|https://www.android.com/\nTechnology & Computing|Software & devices|python|Python|https://www.python.org/\nTechnology & Computing|AI & research|huggingface|Hugging Face|https://huggingface.co/\nTechnology & Computing|AI & research|kaggle|Kaggle|https://www.kaggle.com/\nTechnology & Computing|AI & research|pytorch|PyTorch|https://pytorch.org/\nTechnology & Computing|AI & research|tensorflow|TensorFlow|https://www.tensorflow.org/\nTechnology & Computing|AI & research|openai|OpenAI|https://openai.com/\nTechnology & Computing|AI & research|arxiv|arXiv|https://arxiv.org/\nScience & Nature|Space & astronomy|esa|European Space Agency|https://www.esa.int/\nScience & Nature|Space & astronomy|spacex|SpaceX|https://www.spacex.com/\nScience & Nature|Space & astronomy|noaa|NOAA|https://www.noaa.gov/\nScience & Nature|Space & astronomy|eso|European Southern Observatory|https://www.eso.org/\nScience & Nature|Research & science|nature|Nature|https://www.nature.com/\nScience & Nature|Research & science|newscientist|New Scientist|https://www.newscientist.com/\nScience & Nature|Research & science|scientificamerican|Scientific American|https://www.scientificamerican.com/\nEducation & Learning|Universities|mit|MIT|https://www.mit.edu/\nEducation & Learning|Universities|harvard|Harvard University|https://www.harvard.edu/\nEducation & Learning|Universities|oxford|University of Oxford|https://www.ox.ac.uk/\nEducation & Learning|Universities|cambridge|University of Cambridge|https://www.cam.ac.uk/\nEducation & Learning|Universities|ucl|UCL|https://www.ucl.ac.uk/\nEducation & Learning|Universities|stanford|Stanford University|https://www.stanford.edu/\nEducation & Learning|Courses & learning|coursera|Coursera|https://www.coursera.org/\nEducation & Learning|Courses & learning|edx|edX|https://www.edx.org/\nEducation & Learning|Courses & learning|futurelearn|FutureLearn|https://www.futurelearn.com/\nEducation & Learning|Courses & learning|openlearn|OpenLearn|https://www.open.edu/openlearn/\nReference & Knowledge|Reference libraries|britannica|Encyclopaedia Britannica|https://www.britannica.com/\nReference & Knowledge|Reference libraries|wikimedia|Wikimedia Commons|https://commons.wikimedia.org/\nReference & Knowledge|Reference libraries|wikidata|Wikidata|https://www.wikidata.org/\nReference & Knowledge|Reference libraries|archive|Internet Archive|https://archive.org/\nReference & Knowledge|Reference libraries|merriam|Merriam-Webster|https://www.merriam-webster.com/\nNews & Media|International news|guardian|The Guardian|https://www.theguardian.com/\nNews & Media|International news|apnews|Associated Press|https://apnews.com/\nNews & Media|International news|aljazeera|Al Jazeera|https://www.aljazeera.com/\nNews & Media|International news|dw|DW|https://www.dw.com/\nNews & Media|International news|france24|France 24|https://www.france24.com/\nNews & Media|International news|npr|NPR|https://www.npr.org/\nNews & Media|Technology news|techcrunch|TechCrunch|https://techcrunch.com/\nNews & Media|Technology news|theverge|The Verge|https://www.theverge.com/\nNews & Media|Technology news|wired|WIRED|https://www.wired.com/\nNews & Media|Technology news|arstechnica|Ars Technica|https://arstechnica.com/\nBusiness & Economy|Finance & markets|ft|Financial Times|https://www.ft.com/\nBusiness & Economy|Finance & markets|bloomberg|Bloomberg|https://www.bloomberg.com/\nBusiness & Economy|Finance & markets|cnbc|CNBC|https://www.cnbc.com/\nBusiness & Economy|Finance & markets|imf|International Monetary Fund|https://www.imf.org/\nBusiness & Economy|Finance & markets|oecd|OECD|https://www.oecd.org/\nGovernment & Society|Public institutions|parliament|UK Parliament|https://www.parliament.uk/\nGovernment & Society|Public institutions|europa|European Union|https://european-union.europa.eu/\nGovernment & Society|Public institutions|usa-gov|USA.gov|https://www.usa.gov/\nGovernment & Society|Public institutions|congress|U.S. Congress|https://www.congress.gov/\nGovernment & Society|International organisations|unicef|UNICEF|https://www.unicef.org/\nGovernment & Society|International organisations|unesco|UNESCO|https://www.unesco.org/\nGovernment & Society|International organisations|wto|World Trade Organization|https://www.wto.org/\nHealth & Medicine|Medical knowledge|medline|MedlinePlus|https://medlineplus.gov/\nHealth & Medicine|Medical knowledge|mayoclinic|Mayo Clinic|https://www.mayoclinic.org/\nHealth & Medicine|Medical knowledge|pubmed|PubMed|https://pubmed.ncbi.nlm.nih.gov/\nHealth & Medicine|Medical knowledge|cochrane|Cochrane|https://www.cochrane.org/\nGeography & Environment|Maps & geographic data|openstreetmap|OpenStreetMap|https://www.openstreetmap.org/\nGeography & Environment|Maps & geographic data|nationalgeographic|National Geographic|https://www.nationalgeographic.com/\nGeography & Environment|Maps & geographic data|usgs|USGS|https://www.usgs.gov/\nGeography & Environment|Climate & conservation|ipcc|IPCC|https://www.ipcc.ch/\nGeography & Environment|Climate & conservation|wwf|WWF|https://www.worldwildlife.org/\nGeography & Environment|Climate & conservation|iucn|IUCN|https://www.iucn.org/\nHistory & Culture|Museums & heritage|vam|Victoria and Albert Museum|https://www.vam.ac.uk/\nHistory & Culture|Museums & heritage|metmuseum|The Metropolitan Museum of Art|https://www.metmuseum.org/\nHistory & Culture|Museums & heritage|louvre|Louvre Museum|https://www.louvre.fr/en\nHistory & Culture|Museums & heritage|smithsonian|Smithsonian Institution|https://www.si.edu/\nHistory & Culture|Archives & heritage|nationalarchives|The National Archives (UK)|https://www.nationalarchives.gov.uk/\nHistory & Culture|Archives & heritage|loc|Library of Congress|https://www.loc.gov/\nArts & Entertainment|Film & television|imdb|IMDb|https://www.imdb.com/\nArts & Entertainment|Film & television|rottentomatoes|Rotten Tomatoes|https://www.rottentomatoes.com/\nArts & Entertainment|Film & television|letterboxd|Letterboxd|https://letterboxd.com/\nArts & Entertainment|Music & creative arts|bandcamp|Bandcamp|https://bandcamp.com/\nArts & Entertainment|Music & creative arts|soundcloud|SoundCloud|https://soundcloud.com/\nArts & Entertainment|Music & creative arts|spotify|Spotify|https://www.spotify.com/\nArts & Entertainment|Music & creative arts|behance|Behance|https://www.behance.net/\nGaming|Game platforms|steam|Steam|https://store.steampowered.com/\nGaming|Game platforms|epicgames|Epic Games|https://www.epicgames.com/\nGaming|Game platforms|roblox|Roblox|https://www.roblox.com/\nGaming|Game platforms|minecraft|Minecraft|https://www.minecraft.net/\nGaming|Game platforms|itch|itch.io|https://itch.io/\nGaming|Game communities|minecraftwiki|Minecraft Wiki|https://minecraft.wiki/\nGaming|Game communities|ign|IGN|https://www.ign.com/\nGaming|Game communities|gamespot|GameSpot|https://www.gamespot.com/\nSport & Recreation|Sport organisations|fifa|FIFA|https://www.fifa.com/\nSport & Recreation|Sport organisations|uefa|UEFA|https://www.uefa.com/\nSport & Recreation|Sport organisations|premierleague|Premier League|https://www.premierleague.com/\nSport & Recreation|Sport organisations|formula1|Formula 1|https://www.formula1.com/\nFood & Agriculture|Food & farming knowledge|fsa|Food Standards Agency|https://www.food.gov.uk/\nFood & Agriculture|Food & farming knowledge|usda|USDA|https://www.usda.gov/\nFood & Agriculture|Food & farming knowledge|rhs|Royal Horticultural Society|https://www.rhs.org.uk/\nLaw & Rights|Legal reference|bailii|BAILII|https://www.bailii.org/\nLaw & Rights|Legal reference|eurlex|EUR-Lex|https://eur-lex.europa.eu/\nLaw & Rights|Legal reference|supremecourt|UK Supreme Court|https://www.supremecourt.uk/\nTravel & Transport|Travel information|nationalrail|National Rail|https://www.nationalrail.co.uk/\nTravel & Transport|Travel information|tfl|Transport for London|https://tfl.gov.uk/\nTravel & Transport|Travel information|networkrail|Network Rail|https://www.networkrail.co.uk/\nTravel & Transport|Travel information|tripadvisor|Tripadvisor|https://www.tripadvisor.com/\nCommunication & Communities|Social platforms|reddit|Reddit|https://www.reddit.com/\nCommunication & Communities|Social platforms|discord|Discord|https://discord.com/\nCommunication & Communities|Social platforms|mastodon|Mastodon|https://joinmastodon.org/\nCommunication & Communities|Social platforms|bluesky|Bluesky|https://bsky.app/\nCommunication & Communities|Social platforms|linkedin|LinkedIn|https://www.linkedin.com/\nCommunication & Communities|Social platforms|facebook|Facebook|https://www.facebook.com/\nCommunication & Communities|Social platforms|instagram|Instagram|https://www.instagram.com/\nCommunication & Communities|Social platforms|tiktok|TikTok|https://www.tiktok.com/\nCommunication & Communities|Social platforms|youtube|YouTube|https://www.youtube.com/";
-const templateSections = ["Overview","Main content","Topics and navigation","Resources and related links"];
+
 const generatedCategories = new Map();
 for (const row of catalogueRows.split("\n")) {
  const [category,subcategory,id,name,url] = row.split("|");
  if (!generatedCategories.has(category)) generatedCategories.set(category,new Map());
  const subs=generatedCategories.get(category);
  if (!subs.has(subcategory)) subs.set(subcategory,[]);
- subs.get(subcategory).push({id,name,kind:"WEBSITE",url,template:"standard-public-website-v1",children:[{
-  id:id+"-template-home",name:"Homepage",kind:"PAGE",url,template:"standard-page-v1",
-  children:templateSections.map((section,i)=>({id:id+"-template-section-"+i,name:section,kind:"SECTION",template:"standard-section-v1",
-   children:[{id:id+"-template-text-"+i,name:"Content awaiting verified capture",kind:"PARAGRAPH",desc:"Generated placeholder only; replaced with source-linked text after compliant public indexing.",template:"standard-text-v1"}]}))
- }]});
+ subs.get(subcategory).push({id,name,kind:"WEBSITE",url,children:[]});
 }
 for (const [category,subs] of generatedCategories) {
  const id="catalog-"+category.toLowerCase().replaceAll(" ","-").replaceAll("&","and");
@@ -139,20 +135,24 @@ function panelTexture(title,subtitle,kind){
  const g=ctx.createLinearGradient(0,0,1024,600);g.addColorStop(0,"#14243b");g.addColorStop(.55,"#091426");g.addColorStop(1,"#050b16");ctx.fillStyle=g;ctx.fillRect(0,0,1024,600);
  ctx.strokeStyle=accent;ctx.lineWidth=8;ctx.strokeRect(8,8,1008,584);
  ctx.fillStyle=accent;ctx.globalAlpha=.12;ctx.fillRect(24,24,976,552);ctx.globalAlpha=1;
- if(kind==="WEBSITE"){ctx.beginPath();ctx.arc(118,122,58,0,Math.PI*2);ctx.fillStyle=accent;ctx.fill();ctx.strokeStyle="#eaf8ff";ctx.lineWidth=5;ctx.beginPath();ctx.arc(118,122,38,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.ellipse(118,122,17,38,0,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(80,122);ctx.lineTo(156,122);ctx.stroke();}
- ctx.fillStyle="#8eaac8";ctx.font="bold 25px system-ui";ctx.fillText(kind,kind==="WEBSITE"?210:54,kind==="WEBSITE"?92:82);
- ctx.fillStyle="#f1f7ff";ctx.font="700 52px system-ui";wrapCanvasText(ctx,title,kind==="WEBSITE"?210:54,kind==="WEBSITE"?175:180,kind==="WEBSITE"?740:900,62);
- ctx.fillStyle="#a9bdd5";ctx.font="28px system-ui";wrapCanvasText(ctx,subtitle||"Explore this layer of the internet",54,kind==="WEBSITE"?300:330,900,43);
+ const glyphs={ROOT:"◎",CATEGORY:"✦",SUBCATEGORY:"◈",WEBSITE:"🌐",PAGE:"▤",SECTION:"☷",PARAGRAPH:"¶"};
+ const glyph=glyphs[kind]||"◈";
+ ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(48,48,112,112,28);ctx.fill();
+ ctx.fillStyle="#071323";ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 66px system-ui";ctx.fillText(glyph,104,105);
+ ctx.textAlign="left";ctx.textBaseline="alphabetic";
+ ctx.fillStyle="#8eaac8";ctx.font="bold 25px system-ui";ctx.fillText(kind,198,92);
+ ctx.fillStyle="#f1f7ff";ctx.font="700 52px system-ui";wrapCanvasText(ctx,title,198,175,770,62);
+ if(subtitle){ctx.fillStyle="#a9bdd5";ctx.font="28px system-ui";wrapCanvasText(ctx,subtitle,54,330,900,43);}
  ctx.fillStyle=accent;ctx.font="bold 21px system-ui";ctx.fillText("INFOMESH  /  THE LIVING INTERNET",54,548);
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
 function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight){const words=String(text||"").split(/\s+/);let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight}else line=test}ctx.fillText(line,x,y)}
 function roundedShape(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s}
 function makeInfoCard(node){
- const kind=node.kind,w=kind==="WEBSITE"?3.8:kind==="PAGE"?3.15:kind==="SECTION"?2.7:2.25,h=kind==="WEBSITE"?2.15:kind==="PAGE"?2.0:kind==="SECTION"?1.45:1.2;
+ const kind=node.kind,w=kind==="CATEGORY"?3.8:kind==="SUBCATEGORY"?3.35:kind==="WEBSITE"?3.8:kind==="PAGE"?3.15:kind==="SECTION"?2.7:2.25,h=kind==="CATEGORY"?2.2:kind==="SUBCATEGORY"?1.95:kind==="WEBSITE"?2.15:kind==="PAGE"?2.0:kind==="SECTION"?1.45:1.2;
  const group=new THREE.Group(),shape=roundedShape(w,h,.16),back=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.12,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0x10243a,metalness:.58,roughness:.28}));
  group.add(back);
- const subtitle=kind==="WEBSITE"?"":(node.desc||({PAGE:"PAGE · ZOOM CLOSER TO EXPLORE ITS CONTENT",SECTION:"SECTION · A PART OF THIS PAGE",PARAGRAPH:"TEXT FRAGMENT · SOURCE EVIDENCE WILL APPEAR WHEN INDEXED"}[kind]||""));
+ const subtitle="";
  const tex=panelTexture(node.name,subtitle,kind);
  const front=new THREE.Mesh(new THREE.PlaneGeometry(w-.1,h-.1),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:false,toneMapped:false}));
  front.position.z=.135;group.add(front);
@@ -160,23 +160,24 @@ function makeInfoCard(node){
  group.userData.nodeId=node.id;return group;
 }
 function makeUrlPlaque(node){
- const g=new THREE.Group(),tex=panelTexture("WEBSITE LINK",node.url||"Public website destination","SECTION");
+ const g=new THREE.Group(),tex=panelTexture("OPEN WEBSITE",node.url||"","SECTION");
  const mesh=new THREE.Mesh(new THREE.PlaneGeometry(3.3,.72),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,toneMapped:false}));g.add(mesh);return g;
 }
-function positionFor(node){if(!node.parent)return new THREE.Vector3(0,0,0);const siblings=node.parent.children||[],i=siblings.indexOf(node),a=i/Math.max(1,siblings.length)*Math.PI*2+node.depth*.31;const radius=node.kind==="CATEGORY"?15:node.kind==="SUBCATEGORY"?7:node.kind==="WEBSITE"?4.4:node.kind==="PAGE"?2.7:node.kind==="SECTION"?1.65:1.05;const base=positionFor(node.parent);return base.add(new THREE.Vector3(Math.cos(a)*radius,Math.sin(a)*radius,(i%3-1)*.65))}
+function positionFor(node){
+ if(!node.parent)return new THREE.Vector3(0,0,0);
+ const siblings=node.parent.children||[],i=Math.max(0,siblings.indexOf(node)),count=Math.max(1,siblings.length);
+ const spread={CATEGORY:17,SUBCATEGORY:8.2,WEBSITE:5.2,PAGE:3.3,SECTION:2.35,PARAGRAPH:1.55}[node.kind]||3;
+ const t=(i+.5)/count,y=1-2*t,r=Math.sqrt(Math.max(0,1-y*y)),angle=i*2.399963+node.depth*.27;
+ const base=positionFor(node.parent);
+ return base.add(new THREE.Vector3(Math.cos(angle)*r*spread,y*spread,Math.sin(angle)*r*spread));
+}
 function addNode(node){
  if(objects.has(node.id))return;
- const color=colors[node.kind]||0xffffff,p=positionFor(node),size=kindSize[node.kind]||.12;
- let mesh,label=null;
- if(["WEBSITE","PAGE","SECTION","PARAGRAPH"].includes(node.kind)){
-  mesh=makeInfoCard(node);mesh.position.copy(p);
-  if(node.kind==="WEBSITE")mesh.scale.setScalar(1.12);
- }else{
-  mesh=new THREE.Mesh(new THREE.SphereGeometry(size,32,24),new THREE.MeshPhysicalMaterial({color,emissive:color,emissiveIntensity:.32,roughness:.22,metalness:.12,clearcoat:.9,clearcoatRoughness:.16}));
-  mesh.position.copy(p);label=makeLabel(node.name,color);label.position.copy(p).add(new THREE.Vector3(0,size+.38,0));rootGroup.add(label);
- }
- mesh.userData.nodeId=node.id;rootGroup.add(mesh);objects.set(node.id,{mesh,label});visible.add(node.id);
- if(node.parent){const pp=positionFor(node.parent),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([pp,p]),new THREE.LineBasicMaterial({color:0x477da8,transparent:true,opacity:.48}));rootGroup.add(line);lines.set(node.id,line)}
+ const p=positionFor(node),mesh=makeInfoCard(node);
+ mesh.position.copy(p);
+ if(node.kind==="WEBSITE")mesh.scale.setScalar(1.12);
+ mesh.userData.nodeId=node.id;rootGroup.add(mesh);
+ objects.set(node.id,{mesh,label:null});visible.add(node.id);
 }
 const urlPlaques=new Set();
 function reveal(node){
@@ -185,11 +186,33 @@ function reveal(node){
  if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
   const plaque=makeUrlPlaque(node),p=positionFor(node);plaque.position.copy(p).add(new THREE.Vector3(0,-1.65,.15));rootGroup.add(plaque);urlPlaques.add(node.id);
  }
- drawCrossLinks();el("#count").textContent=visible.size+" VISIBLE / "+records.size+" MAP NODES";
+ el("#count").textContent=visible.size+" VISIBLE / "+records.size+" MAP NODES";
 }
 const exploreDistance={CATEGORY:6.5,SUBCATEGORY:4.3,WEBSITE:3.2,PAGE:2.35,SECTION:1.65};
 let lastAutoExplore=0;
-function autoExplore(now){if(now-lastAutoExplore<140)return;lastAutoExplore=now;let candidate=null,best=Infinity;for(const id of visible){const n=records.get(id);if(!n||!n.children?.length||expanded.has(id))continue;const targetGap=positionFor(n).distanceTo(controls.target);if(targetGap>4.2)continue;const cameraGap=camera.position.distanceTo(positionFor(n));const limit=exploreDistance[n.kind]||0;if(cameraGap<limit&&targetGap<Math.min(4.2,limit*.68)&&cameraGap<best){candidate=n;best=cameraGap}}if(candidate){const p=positionFor(candidate);reveal(candidate);controls.target.copy(p);controls.update();el("#status").textContent="EXPLORING · "+candidate.name.toUpperCase()}}
+function refreshLOD(){
+ for(const [id,o] of objects){
+  const n=records.get(id);let show=true,p=n?.parent;
+  while(p&&p.kind!=="ROOT"){
+   const limit=(exploreDistance[p.kind]||0)*1.55;
+   if(camera.position.distanceTo(positionFor(p))>limit){show=false;break}
+   p=p.parent;
+  }
+  o.mesh.visible=show;
+ }
+}
+function autoExplore(now){
+ if(now-lastAutoExplore<140)return;lastAutoExplore=now;
+ let candidate=null,best=Infinity;
+ for(const id of visible){
+  const n=records.get(id);if(!n||!n.children?.length||expanded.has(id))continue;
+  const targetGap=positionFor(n).distanceTo(controls.target);if(targetGap>4.8)continue;
+  const cameraGap=camera.position.distanceTo(positionFor(n)),limit=exploreDistance[n.kind]||0;
+  if(cameraGap<limit&&targetGap<Math.min(4.8,limit*.72)&&cameraGap<best){candidate=n;best=cameraGap}
+ }
+ if(candidate){const p=positionFor(candidate);reveal(candidate);controls.target.copy(p);controls.update();el("#status").textContent="REVEALED · "+candidate.name.toUpperCase()}
+ refreshLOD();
+}
 function focus(node){if(!node)return;selected=node.id;reveal(node);const p=positionFor(node);controls.target.copy(p);const direction=camera.position.clone().sub(controls.target).normalize();if(direction.lengthSq()<.1)direction.set(0,0,1);camera.position.copy(p.clone().add(direction.multiplyScalar(Math.max(5,7-node.depth*.35))));controls.update();updateDetails(node);el("#details-panel").classList.add("open");el("#details-toggle").setAttribute("aria-expanded","true");highlight()}
 function drawCrossLinks(){for(const n of records.values()){if(!visible.has(n.id)||!n.related)continue;for(const id of n.related){if(!visible.has(id)||!records.has(id))continue;const key=[n.id,id].sort().join("::");if(crossEdges.has(key))continue;const a=positionFor(n),b=positionFor(records.get(id));const curve=new THREE.QuadraticBezierCurve3(a,a.clone().lerp(b,.5).add(new THREE.Vector3(0,2.4,0)),b);const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),new THREE.LineDashedMaterial({color:0x527ba8,dashSize:.35,gapSize:.22,transparent:true,opacity:.55}));line.computeLineDistances();rootGroup.add(line);crossEdges.add(key)}}}
 function highlight(){objects.forEach((o,id)=>{const active=id===selected;if(o.mesh.material?.emissiveIntensity!==undefined)o.mesh.material.emissiveIntensity=active?.8:.32;o.mesh.scale.setScalar(active?1.08:1)})}
@@ -198,9 +221,14 @@ function renderCategories(){const nav=el("#categories");nav.innerHTML="";(tree.c
 function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x010208);camera=new THREE.PerspectiveCamera(60,1,.1,3000);camera.position.set(0,0,15);renderer=new THREE.WebGLRenderer({alpha:true,antialias:true,powerPreference:"low-power"});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.35));el("#three").append(renderer.domElement);scene.add(new THREE.AmbientLight(0xaac9ed,1.35));const light=new THREE.PointLight(0x5bd8ed,80,100);light.position.set(4,8,12);scene.add(light);rootGroup=new THREE.Group();scene.add(rootGroup);const stars=new THREE.BufferGeometry(),coords=[];for(let i=0;i<4200;i++){const radius=90+Math.random()*520,theta=Math.random()*Math.PI*2,phi=Math.acos(2*Math.random()-1);coords.push(radius*Math.sin(phi)*Math.cos(theta),radius*Math.cos(phi),radius*Math.sin(phi)*Math.sin(theta))}stars.setAttribute("position",new THREE.Float32BufferAttribute(coords,3));scene.add(new THREE.Points(stars,new THREE.PointsMaterial({color:0x8ca9d2,size:.32,transparent:true,opacity:.78,sizeAttenuation:true})));controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.07;controls.enablePan=true;controls.screenSpacePanning=true;controls.minDistance=.35;controls.maxDistance=220;controls.rotateSpeed=.72;controls.panSpeed=.9;controls.zoomSpeed=1.05;controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;new ResizeObserver(()=>{const w=el("#three").clientWidth,h=el("#three").clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}).observe(el("#three"));let lastFrame=performance.now();renderer.setAnimationLoop(()=>{const now=performance.now(),dt=Math.min((now-lastFrame)/1000,.05);lastFrame=now;controls.update();autoExplore(now);renderer.render(scene,camera)})}
 function search(){const q=el("#search").value.trim().toLowerCase(),panel=el("#search-results");if(!q){panel.hidden=true;return}const matches=[...records.values()].filter(x=>(x.name+" "+x.kind+" "+(x.desc||"")).toLowerCase().includes(q)).slice(0,10);panel.innerHTML="";panel.hidden=false;if(!matches.length){panel.innerHTML="<p class=\"empty-result\">No match in the current seed map. Live indexing is the next stage.</p>";return}for(const n of matches){const b=document.createElement("button");b.className="search-result";b.innerHTML="<span>"+n.name+"</span><small>"+n.kind+"</small>";b.addEventListener("click",()=>{let p=n.parent;while(p){reveal(p);p=p.parent}focus(n);panel.hidden=true;el("#search").blur()});panel.append(b)}}
 function start(){
- init();
- reveal(tree);
- el("#status").textContent="ZOOM TO EXPLORE · STRUCTURE DEMO";
- el("#count").textContent=visible.size+" VISIBLE / "+records.size+" MAP NODES";
+ try{
+  init();
+  reveal(tree);
+  el("#status").textContent="ZOOM TO EXPLORE · LIVE SPATIAL MAP";
+  el("#count").textContent=visible.size+" VISIBLE / "+records.size+" MAP NODES";
+ }catch(error){
+  console.error("INFOMESH startup failed",error);
+  const status=el("#status");if(status)status.textContent="3D MAP COULD NOT START · "+(error?.message||"RELOAD TO RETRY");
+ }
 }
 start();
