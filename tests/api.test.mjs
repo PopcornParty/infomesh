@@ -10,7 +10,7 @@ function mockDb(results = []) {
       return {
         bind(...params) {
           calls.push({ sql, params });
-          return { all: async () => ({ results }) };
+          return { all: async () => ({ results }), first: async () => ({ id: "science", node_type: "CATEGORY", label: "Science", canonical_url: null, source_id: null }) };
         }
       };
     }
