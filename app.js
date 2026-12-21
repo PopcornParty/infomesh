@@ -146,13 +146,13 @@ function panelTexture(title,subtitle,kind){
  ctx.fillStyle=accent;ctx.font="bold 21px system-ui";ctx.fillText("INFOMESH  /  THE LIVING INTERNET",54,548);
  const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;return tex;
 }
-function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight){const words=String(text||"").split(/\\s+/);let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight}else line=test}ctx.fillText(line,x,y)}
+function wrapCanvasText(ctx,text,x,y,maxWidth,lineHeight){const words=String(text||"").split(/\s+/);let line="";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight}else line=test}ctx.fillText(line,x,y)}
 function roundedShape(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.lineTo(w/2-r,-h/2);s.quadraticCurveTo(w/2,-h/2,w/2,-h/2+r);s.lineTo(w/2,h/2-r);s.quadraticCurveTo(w/2,h/2,w/2-r,h/2);s.lineTo(-w/2+r,h/2);s.quadraticCurveTo(-w/2,h/2,-w/2,h/2-r);s.lineTo(-w/2,-h/2+r);s.quadraticCurveTo(-w/2,-h/2,-w/2+r,-h/2);return s}
 function makeInfoCard(node){
  const kind=node.kind,w=kind==="WEBSITE"?3.8:kind==="PAGE"?3.15:kind==="SECTION"?2.7:2.25,h=kind==="WEBSITE"?2.15:kind==="PAGE"?2.0:kind==="SECTION"?1.45:1.2;
  const group=new THREE.Group(),shape=roundedShape(w,h,.16),back=new THREE.Mesh(new THREE.ExtrudeGeometry(shape,{depth:.12,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.035,bevelThickness:.035}),new THREE.MeshStandardMaterial({color:0x10243a,metalness:.58,roughness:.28}));
  group.add(back);
- const tex=panelTexture(node.name,node.url||node.desc||({PAGE:"PAGE · OPEN THIS PAGE TO EXPLORE ITS CONTENT",SECTION:"SECTION · A PART OF THIS PAGE",PARAGRAPH:"TEXT FRAGMENT · SOURCE EVIDENCE WILL APPEAR WHEN INDEXED"}[kind]||""),kind);
+ const subtitle=kind==="WEBSITE"?"":(node.desc||({PAGE:"PAGE · ZOOM CLOSER TO EXPLORE ITS CONTENT",SECTION:"SECTION · A PART OF THIS PAGE",PARAGRAPH:"TEXT FRAGMENT · SOURCE EVIDENCE WILL APPEAR WHEN INDEXED"}[kind]||""));\n const tex=panelTexture(node.name,subtitle,kind);
  const front=new THREE.Mesh(new THREE.PlaneGeometry(w-.1,h-.1),new THREE.MeshBasicMaterial({map:tex,side:THREE.DoubleSide,transparent:false,toneMapped:false}));
  front.position.z=.135;group.add(front);
  const border=new THREE.Line(new THREE.BufferGeometry().setFromPoints(shape.getPoints(48).map(p=>new THREE.Vector3(p.x,p.y,.15))),new THREE.LineBasicMaterial({color:colors[kind]||0x79d9ed,transparent:true,opacity:.9}));group.add(border);
