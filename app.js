@@ -515,6 +515,23 @@ async function setActive(node){
   el("#status").textContent="COULD NOT LOAD THIS LAYER · "+(error?.message||"TRY AGAIN");
  }finally{loadingBranch=false}
 }
+function addWebsiteFavicon(group,node){
+ if(node.kind!=="WEBSITE"||!node.url)return;
+ let host;
+ try{host=new URL(node.url).hostname}catch{return}
+ const loader=new THREE.TextureLoader();
+ loader.setCrossOrigin("anonymous");
+ loader.load("https://www.google.com/s2/favicons?domain="+encodeURIComponent(host)+"&sz=128",texture=>{
+  if(objects.get(node.id)?.mesh!==group){texture.dispose();return}
+  texture.colorSpace=THREE.SRGBColorSpace;
+  const icon=new THREE.Mesh(
+   new THREE.PlaneGeometry(.82,.82),
+   new THREE.MeshBasicMaterial({map:texture,transparent:true,side:THREE.DoubleSide,depthWrite:false})
+  );
+  icon.position.set(-cardDimensions("WEBSITE")[0]*.31,0,.145);
+  group.add(icon);
+ },undefined,()=>{});
+}
 function addNode(node,lodScale=1){
  if(objects.has(node.id)){
   objects.get(node.id).mesh.scale.setScalar(lodScale);
@@ -528,6 +545,7 @@ function addNode(node,lodScale=1){
  if(forward.lengthSq()>1e-8)mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),forward.normalize().negate());
  mesh.userData.nodeId=node.id;rootGroup.add(mesh);
  objects.set(node.id,{mesh,label:null});visible.add(node.id);
+ addWebsiteFavicon(mesh,node);
 }
 const urlPlaques=new Map();
 const enterDistance=ENTER_DISTANCE;
