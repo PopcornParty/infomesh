@@ -61,5 +61,5 @@ test("children endpoint supports offset pagination and returns the next cursor",
   assert.equal(body.has_more, true);
   assert.equal(body.next_offset, 96);
   assert.deepEqual(db.calls[1].params, ["technology", 33, 64]);
-  assert.match(db.calls[1].sql, /LIMIT \\? OFFSET \\?/);
+  assert.ok(db.calls[1].sql.includes("LIMIT ? OFFSET ?"));
 });
