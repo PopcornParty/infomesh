@@ -526,7 +526,6 @@ function init(){
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  el("#three").append(renderer.domElement);
- addUniverseStars();
  scene.add(new THREE.AmbientLight(0xaac9ed,1.25));
  const light=new THREE.PointLight(0x5bd8ed,55,90);light.position.set(4,8,12);scene.add(light);
  const fill=new THREE.PointLight(0x5b79ff,22,80);fill.position.set(-12,-6,-8);scene.add(fill);
