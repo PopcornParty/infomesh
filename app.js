@@ -137,31 +137,31 @@ function stripUnindexedWebsitePages(node){
 if(!apiBase)tree.children.forEach(stripUnindexedWebsitePages);
 
 function classifyDomain(domain){
- const d=domain.toLowerCase().replace(/^www\\./,"");
+ const d=domain.toLowerCase().replace(/^www\./,"");
  const rules=[
   ["Technology & Computing","Cloud, hosting & infrastructure",/cloud|cdn|host|server|domain|dns|aws|azure|digitalocean|akamai|fastly|vercel|netlify|heroku|oraclecloud/],
   ["Technology & Computing","Software, devices & platforms",/microsoft|google|apple|adobe|oracle|ibm|intel|nvidia|amd|samsung|android|windows|linux|mozilla|opera|browser|software|download|driver|github|gitlab|stackoverflow|python|java|npm|docker|kubernetes/],
-  ["Technology & Computing","AI, data & research tools",/openai|ai\\b|huggingface|kaggle|pytorch|tensorflow|machinelearning|artificial|data|analytics|research/],
-  ["Communication & Communities","Social networks & messaging",/facebook|instagram|tiktok|twitter|x\\.com|reddit|discord|telegram|whatsapp|messenger|pinterest|linkedin|tumblr|snapchat|wechat|vk\\.com/],
+  ["Technology & Computing","AI, data & research tools",/openai|ai\b|huggingface|kaggle|pytorch|tensorflow|machinelearning|artificial|data|analytics|research/],
+  ["Communication & Communities","Social networks & messaging",/facebook|instagram|tiktok|twitter|x\.com|reddit|discord|telegram|whatsapp|messenger|pinterest|linkedin|tumblr|snapchat|wechat|vk\.com/],
   ["Communication & Communities","Forums, blogs & communities",/forum|community|blog|medium|substack|quora|stackexchange|discourse|wordpress|blogger/],
-  ["News & Media","News & journalism",/news|bbc|cnn|reuters|guardian|nytimes|washingtonpost|aljazeera|npr|foxnews|cbsnews|nbcnews|apnews|dw\\.com/],
+  ["News & Media","News & journalism",/news|bbc|cnn|reuters|guardian|nytimes|washingtonpost|aljazeera|npr|foxnews|cbsnews|nbcnews|apnews|dw\.com/],
   ["Business & Economy","Shopping & marketplaces",/amazon|ebay|walmart|target|etsy|shop|store|market|retail|commerce|aliexpress|alibaba|rakuten|temu|bestbuy/],
-  ["Business & Economy","Finance & payments",/bank|finance|financial|paypal|stripe|visa|mastercard|americanexpress|wise\\.com|revolut|accounting|tax|invest|stock|trading/],
-  ["Business & Economy","Business services",/salesforce|hubspot|zendesk|workday|indeed|glassdoor|adp\\.com|business|company|consult|crm/],
-  ["Education & Learning","Schools & universities",/\\.edu$|university|college|school|academy|institute|campus|mit\\.edu|harvard|ox\\.ac|cam\\.ac/],
+  ["Business & Economy","Finance & payments",/bank|finance|financial|paypal|stripe|visa|mastercard|americanexpress|wise\.com|revolut|accounting|tax|invest|stock|trading/],
+  ["Business & Economy","Business services",/salesforce|hubspot|zendesk|workday|indeed|glassdoor|adp\.com|business|company|consult|crm/],
+  ["Education & Learning","Schools & universities",/\.edu$|university|college|school|academy|institute|campus|mit\.edu|harvard|ox\.ac|cam\.ac/],
   ["Education & Learning","Courses & study resources",/coursera|edx|udemy|khanacademy|learning|learn|course|study|exam|quiz|tutor|openstax|futurelearn/],
-  ["Science & Nature","Space & astronomy",/nasa|space|esa\\.int|astronomy|planet|observatory|spacex/],
-  ["Science & Nature","Research & scientific knowledge",/science|nature\\.com|scientific|research|arxiv|pubmed|genome|biology|physics|chemistry|lab\\./],
-  ["Health & Medicine","Health information & services",/health|medical|medicine|hospital|clinic|doctor|pharmacy|nhs|who\\.int|mayoclinic|webmd/],
-  ["Government & Society","Government & public services",/\\.gov$|\\.gov\\.|government|parliament|council|municipal|cityhall|europa|un\\.org|unicef|unesco/],
+  ["Science & Nature","Space & astronomy",/nasa|space|esa\.int|astronomy|planet|observatory|spacex/],
+  ["Science & Nature","Research & scientific knowledge",/science|nature\.com|scientific|research|arxiv|pubmed|genome|biology|physics|chemistry|lab\./],
+  ["Health & Medicine","Health information & services",/health|medical|medicine|hospital|clinic|doctor|pharmacy|nhs|who\.int|mayoclinic|webmd/],
+  ["Government & Society","Government & public services",/\.gov$|\.gov\.|government|parliament|council|municipal|cityhall|europa|un\.org|unicef|unesco/],
   ["Geography & Environment","Maps, weather & climate",/weather|climate|map|maps|earth|geograph|metoffice|noaa|openstreetmap/],
   ["Geography & Environment","Nature & conservation",/wildlife|nature|environment|conservation|forest|ocean|greenpeace|wwf|unep|ipcc/],
   ["History & Culture","Museums, arts & heritage",/museum|gallery|art|culture|history|heritage|archive|library|smithsonian|louvre/],
-  ["Arts & Entertainment","Video, film & streaming",/youtube|netflix|disney|primevideo|hulu|imdb|twitch|vimeo|movie|film|tv\\./],
+  ["Arts & Entertainment","Video, film & streaming",/youtube|netflix|disney|primevideo|hulu|imdb|twitch|vimeo|movie|film|tv\./],
   ["Arts & Entertainment","Music & creative platforms",/spotify|soundcloud|music|bandcamp|deezer|tidal|applemusic|behance|dribbble/],
-  ["Gaming","Games & gaming platforms",/steam|epicgames|roblox|minecraft|game|gaming|ign\\.|gamespot|itch\\.io|playstation|xbox|nintendo/],
+  ["Gaming","Games & gaming platforms",/steam|epicgames|roblox|minecraft|game|gaming|ign\.|gamespot|itch\.io|playstation|xbox|nintendo/],
   ["Sport & Recreation","Sport & competitions",/sport|football|soccer|fifa|uefa|nba|nfl|cricket|tennis|rugby|formula1|olympic|espn/],
-  ["Food & Agriculture","Food, recipes & farming",/food|recipe|cook|kitchen|restaurant|grocery|farm|agri|fao\\.|allrecipes|foodnetwork/],
+  ["Food & Agriculture","Food, recipes & farming",/food|recipe|cook|kitchen|restaurant|grocery|farm|agri|fao\.|allrecipes|foodnetwork/],
   ["Law & Rights","Law, courts & legal reference",/law|legal|court|justice|legislation|rights|lawyer|attorney|judiciary/],
   ["Travel & Transport","Travel, maps & accommodation",/travel|booking|hotel|airline|flight|rail|train|uber|lyft|airbnb|expedia|tripadvisor|kayak|transport/],
   ["Reference & Knowledge","Reference & encyclopedias",/wikipedia|britannica|dictionary|encyclopedia|wikidata|wikimedia|merriam|reference/]
@@ -175,7 +175,7 @@ function classifyDomain(domain){
 async function loadDomainCatalogue(){
  const response=await fetch("./data/websites-10k.txt",{cache:"force-cache"});
  if(!response.ok)throw new Error("10,000-site catalogue could not load ("+response.status+")");
- const domains=(await response.text()).split(/\\r?\\n/).map(x=>x.trim().toLowerCase()).filter(Boolean);
+ const domains=(await response.text()).split(/\r?\n/).map(x=>x.trim().toLowerCase()).filter(Boolean);
  const categories=new Map();
  for(const domain of domains){
   const [categoryName,subName]=classifyDomain(domain);
@@ -183,7 +183,7 @@ async function loadDomainCatalogue(){
   const subs=categories.get(categoryName);
   if(!subs.has(subName))subs.set(subName,[]);
   const id="domain-"+domain.replace(/[^a-z0-9]+/g,"-");
-  const label=domain.replace(/^www\\./,"");
+  const label=domain.replace(/^www\./,"");
   subs.get(subName).push([categoryName,subName,id,label,"https://"+domain+"/"].join("|"));
  }
  for(const [categoryName,subs] of categories){
