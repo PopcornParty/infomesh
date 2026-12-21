@@ -361,11 +361,28 @@ async function setActive(node){
   path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(n=>keep.add(n.id));
   const children=node.children||[];
   children.forEach(child=>{registerNode(child,node);keep.add(child.id)});
+  // Keep the next topic layer visible at a small, distance-scaled size.
+  // This makes the universe feel continuous instead of appearing only after a layer switch.
+  const previews=[];
+  if(node===tree){
+   for(const category of rootCategories){
+    for(const sub of (category.children||[]).slice(0,24)){
+     registerNode(sub,category);keep.add(sub.id);previews.push(sub);
+    }
+   }
+  }else if(node.kind==="CATEGORY"){
+   for(const sub of children){
+    for(const site of (sub.children||[]).slice(0,12)){
+     registerNode(site,sub);keep.add(site.id);previews.push(site);
+    }
+   }
+  }
   for(const id of [...objects.keys()])if(!keep.has(id))disposeObject(id);
   for(const id of [...records.keys()])if(!keep.has(id))records.delete(id);
   rootCategories.forEach(category=>addNode(category,node===tree?1:(path.includes(category)?1:.48)));
   path.slice(-2).filter(n=>n.kind!=="ROOT").forEach(n=>addNode(n,1));
   children.forEach(child=>addNode(child,1));
+  previews.forEach(preview=>addNode(preview,.24));
   activeNode=node;expanded.clear();expanded.add(node.id);
   if(node.kind==="WEBSITE"&&node.url&&!urlPlaques.has(node.id)){
    const plaque=makeUrlPlaque(node);rootGroup.add(plaque);urlPlaques.set(node.id,plaque);
@@ -401,7 +418,11 @@ function autoExplore(now){
   const parent=activeNode.parent;
   if(parent){
    void setActive(parent).then(()=>{
-    if(activeNode===parent){controls.target.copy(positionFor(parent));controls.update();el("#status").textContent="ZOOMED OUT · "+parent.name.toUpperCase()}
+    if(activeNode===parent){
+     const nextTarget=positionFor(parent),shift=nextTarget.clone().sub(controls.target);
+     camera.position.add(shift);controls.target.copy(nextTarget);controls.update();
+     el("#status").textContent="ZOOMED OUT · "+parent.name.toUpperCase();
+    }
    });
    return;
   }
@@ -416,7 +437,10 @@ function autoExplore(now){
  if(candidate){
   void setActive(candidate).then(()=>{
    if(activeNode===candidate){
-    controls.target.copy(positionFor(candidate));controls.update();
+    // Translate the camera with the moving focus. Re-aiming the target alone
+    // makes OrbitControls spin around an old, fixed point and feels like a turntable.
+    const nextTarget=positionFor(candidate),shift=nextTarget.clone().sub(controls.target);
+    camera.position.add(shift);controls.target.copy(nextTarget);controls.update();
     el("#status").textContent="EXPLORING · "+candidate.name.toUpperCase();
    }
   });
