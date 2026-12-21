@@ -24,7 +24,7 @@ test("root endpoint returns only top-level categories with child flags", async (
   assert.equal(response.status, 200);
   assert.equal(body.children[0].id, "science");
   assert.equal(body.children[0].has_children, 1);
-  assert.match(db.calls[0].sql, /node_type = 'CATEGORY'/);
+  assert.match(db.calls[0].sql, /node_type='CATEGORY'/);
   assert.match(db.calls[0].sql, /NOT EXISTS/);
   assert.deepEqual(db.calls[0].params, [33]);
 });
@@ -36,9 +36,9 @@ test("children endpoint queries only one parent's direct contains edges", async 
   assert.equal(response.status, 200);
   assert.equal(body.parent_id, "science");
   assert.equal(body.children[0].id, "physics");
-  assert.match(db.calls[0].sql, /r.from_node = \?/);
-  assert.match(db.calls[0].sql, /r.relationship_type = 'contains'/);
-  assert.deepEqual(db.calls[0].params, ["science", 33]);
+  assert.match(db.calls[1].sql, /r.from_node = \?/);
+  assert.match(db.calls[1].sql, /r.relationship_type='contains'/);
+  assert.deepEqual(db.calls[1].params, ["science", 33]);
 });
 
 test("children endpoint rejects a missing parent id", async () => {
