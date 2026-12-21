@@ -253,12 +253,26 @@ function roundedShape(w,h,r){const s=new THREE.Shape();s.moveTo(-w/2+r,-h/2);s.l
 function cardDimensions(kind){
  return {CATEGORY:[4.2,2.35],SUBCATEGORY:[3.7,2.1],WEBSITE:[3.65,2.05],PAGE:[3.25,1.85],SECTION:[2.8,1.55],PARAGRAPH:[2.45,1.3]}[kind]||[3.1,1.8];
 }
+function makeIconOrb(node){
+ const group=new THREE.Group(),radius=node.kind==="CATEGORY"?.92:node.kind==="SUBCATEGORY"?.68:.48,accent=colors[node.kind]||0x8b9cff;
+ group.add(new THREE.Mesh(new THREE.SphereGeometry(radius,24,18),new THREE.MeshStandardMaterial({color:0x101c36,metalness:.42,roughness:.24,emissive:accent,emissiveIntensity:.32})));
+ group.add(new THREE.Mesh(new THREE.SphereGeometry(radius*1.22,20,14),new THREE.MeshBasicMaterial({color:accent,transparent:true,opacity:.09,side:THREE.BackSide,depthWrite:false})));
+ const canvas=document.createElement("canvas");canvas.width=256;canvas.height=256;
+ const ctx=canvas.getContext("2d");drawIcon(ctx,node,128,128,150,"#"+accent.toString(16).padStart(6,"0"));
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;
+ const icon=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthWrite:false}));
+ icon.scale.set(radius*1.45,radius*1.45,1);icon.position.z=radius*.82;group.add(icon);
+ const label=makeLabel(node.name,0xeaf4ff);label.position.set(0,-radius-.55,0);label.scale.multiplyScalar(node.kind==="CATEGORY"?1.18:node.kind==="SUBCATEGORY"?.92:.82);group.add(label);
+ group.userData.nodeId=node.id;return group;
+}
 function makeInfoCard(node){
+ if(["CATEGORY","SUBCATEGORY","WEBSITE"].includes(node.kind))return makeIconOrb(node);
  const [w,h]=cardDimensions(node.kind),group=new THREE.Group(),texture=panelTexture(node);
  const backing=new THREE.Mesh(new THREE.BoxGeometry(w,h,.16),new THREE.MeshStandardMaterial({color:0x10243a,metalness:.52,roughness:.3}));
  group.add(backing);
- const front=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false}));
- front.position.z=.086;group.add(front);
+ const material=new THREE.MeshBasicMaterial({map:texture,side:THREE.DoubleSide,toneMapped:false});
+ const front=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),material);front.position.z=.086;group.add(front);
+ const back=new THREE.Mesh(new THREE.PlaneGeometry(w-.06,h-.06),material);back.position.z=-.086;back.rotation.y=Math.PI;group.add(back);
  group.userData.nodeId=node.id;return group;
 }
 function makeUrlPlaque(node){
@@ -274,7 +288,7 @@ function makeUrlPlaque(node){
 function positionFor(node){
  if(!node.parent)return new THREE.Vector3(0,0,0);
  const siblings=node.parent.children||[],i=Number.isInteger(node._slotIndex)?node._slotIndex:Math.max(0,siblings.indexOf(node)),count=Number.isInteger(node._slotCount)?node._slotCount:Math.max(1,siblings.length);
- const spread={CATEGORY:9.5,SUBCATEGORY:5.0,WEBSITE:3.45,PAGE:2.55,SECTION:1.75,PARAGRAPH:1.15}[node.kind]||2.5;
+ const spread={CATEGORY:24,SUBCATEGORY:15,WEBSITE:9.5,PAGE:6.2,SECTION:4.0,PARAGRAPH:2.6}[node.kind]||3.5;
  const t=(i+.5)/count,y=1-2*t,r=Math.sqrt(Math.max(0,1-y*y)),angle=i*2.399963+node.depth*.31;
  const base=positionFor(node.parent);
  return base.add(new THREE.Vector3(Math.cos(angle)*r*spread,y*spread,Math.sin(angle)*r*spread));
@@ -384,20 +398,30 @@ function drawCrossLinks(){for(const n of records.values()){if(!visible.has(n.id)
 function highlight(){objects.forEach((o,id)=>{const active=id===selected;if(o.mesh.material?.emissiveIntensity!==undefined)o.mesh.material.emissiveIntensity=active?.8:.32;o.mesh.scale.setScalar(active?1.08:1)})}
 function updateDetails(n){const parent=n.parent?'<p class="crumb">IN '+n.parent.name+'</p>':"";const url=n.url?'<p><a style="color:#5bd8ed" target="_blank" rel="noopener" href="'+n.url+'">Open original website/page ↗</a></p>':"";const desc=n.desc||({CATEGORY:"A major region of the public internet.",SUBCATEGORY:"A smaller subject area. Open it to discover websites.",WEBSITE:"A public website. Open it to explore its pages.",PAGE:"A page within this website. Open it to see sections.",SECTION:"A section within a page. Open it to see paragraph-level content.",PARAGRAPH:"A small text fragment. Real captured text and evidence will be shown when indexing is connected."}[n.kind]||"The top level of the map.");el("#detail").innerHTML='<div class="kind">'+n.kind+' · '+n.id+'</div>'+parent+'<h2>'+n.name+'</h2><p>'+desc+'</p>'+url+'<div class="connections"><small>'+(n.children?.length? "OPEN "+n.children.length+" CHILD NODES":"END OF CURRENT SAMPLE BRANCH")+'</small><div id="links"></div></div>';const box=el("#links");(n.children||[]).forEach(child=>{const b=document.createElement("button");b.textContent="↘  "+child.name+"  ·  "+child.kind;b.addEventListener("click",()=>focus(child));box.append(b)});if(n.parent){const b=document.createElement("button");b.textContent="↑  Back to "+n.parent.name;b.addEventListener("click",()=>focus(n.parent));box.append(b)}}
 function renderCategories(){const nav=el("#categories");nav.innerHTML="";(tree.children||[]).forEach(n=>{const b=document.createElement("button");b.className="category"+(n.id===selected?" active":"");b.textContent="◈  "+n.name;b.addEventListener("click",()=>focus(n));nav.append(b)})}
+function addUniverseStars(){
+ const count=5200,positions=new Float32Array(count*3);
+ for(let i=0;i<count;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=85+Math.random()*390,ring=Math.sqrt(1-u*u);positions[i*3]=Math.cos(a)*ring*r;positions[i*3+1]=u*r;positions[i*3+2]=Math.sin(a)*ring*r;}
+ const geometry=new THREE.BufferGeometry();geometry.setAttribute("position",new THREE.BufferAttribute(positions,3));
+ const stars=new THREE.Points(geometry,new THREE.PointsMaterial({color:0xb8d7ff,size:.72,sizeAttenuation:true,transparent:true,opacity:.82,depthWrite:false}));stars.frustumCulled=false;scene.add(stars);
+ const far=new Float32Array(1800*3);
+ for(let i=0;i<1800;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,r=260+Math.random()*620,ring=Math.sqrt(1-u*u);far[i*3]=Math.cos(a)*ring*r;far[i*3+1]=u*r;far[i*3+2]=Math.sin(a)*ring*r;}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(far,3));
+ const distant=new THREE.Points(g,new THREE.PointsMaterial({color:0x7185ff,size:1.15,transparent:true,opacity:.48,depthWrite:false}));distant.frustumCulled=false;scene.add(distant);
+}
 function init(){
  scene=new THREE.Scene();scene.background=new THREE.Color(0x010208);
- camera=new THREE.PerspectiveCamera(58,1,.1,1200);camera.position.set(0,0,28);
+ camera=new THREE.PerspectiveCamera(58,1,.1,1200);camera.position.set(0,0,48);
  renderer=new THREE.WebGLRenderer({alpha:true,antialias:false,powerPreference:"low-power"});
  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  el("#three").append(renderer.domElement);
- scene.add(new THREE.AmbientLight(0xaac9ed,1.25));
+ addUniverseStars();\n scene.add(new THREE.AmbientLight(0xaac9ed,1.25));
  const light=new THREE.PointLight(0x5bd8ed,55,90);light.position.set(4,8,12);scene.add(light);
  const fill=new THREE.PointLight(0x5b79ff,22,80);fill.position.set(-12,-6,-8);scene.add(fill);
  rootGroup=new THREE.Group();scene.add(rootGroup);
  controls=new OrbitControls(camera,renderer.domElement);
  controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=true;controls.screenSpacePanning=true;
- controls.minDistance=.45;controls.maxDistance=180;controls.rotateSpeed=.72;controls.panSpeed=.82;controls.zoomSpeed=.9;
+ controls.minDistance=.45;controls.maxDistance=520;controls.rotateSpeed=.72;controls.panSpeed=.82;controls.zoomSpeed=.9;
  controls.touches.ONE=THREE.TOUCH.ROTATE;controls.touches.TWO=THREE.TOUCH.DOLLY_PAN;
  const resize=()=>{const host=el("#three"),w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};
  if("ResizeObserver" in window)new ResizeObserver(resize).observe(el("#three"));else window.addEventListener("resize",resize);
